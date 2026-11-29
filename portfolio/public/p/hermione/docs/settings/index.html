@@ -30,7 +30,7 @@
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/" aria-current="page">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/" aria-current="page">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
     <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.3.0</span></a>
   </aside>
   <main id="content" class="content">
@@ -42,7 +42,13 @@ assistant, the keyboard), <strong>Project</strong> (this project&#39;s setup) an
 (your data, sync, privacy, about).</p>
 <p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: Settings"><img class="only-light" src="../assets/img/settings-light.webp" alt="Settings" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/settings-dark.webp" alt="Settings" loading="lazy" width="2000" height="1250"></button><figcaption>Settings</figcaption></figure></p>
 <h2 id="appearance"><a class="anchor" href="#appearance" aria-label="Link to this section">#</a>Appearance</h2>
-<p>At the bottom of the sidebar, or in <strong>Settings → You</strong>.</p>
+<p><strong>Settings → Appearance</strong>, or the sun/moon button at the bottom of the sidebar
+to flip between light and dark.</p>
+<p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: Appearance"><img class="only-light" src="../assets/img/settings-appearance-light.webp" alt="Appearance" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/settings-appearance-dark.webp" alt="Appearance" loading="lazy" width="2000" height="1250"></button><figcaption>Appearance</figcaption></figure></p>
+<p><strong>Themes.</strong> Stone (warm stone, ink and cobalt), Paper (cream and amber, a book
+face for headings), Graphite (black and white), Harbour (cool greys and sea
+blue), Clay (sand and terracotta) and Terminal (monospace everywhere). Each has
+a light and a dark side, and each is checked so text stays readable on both.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -51,16 +57,20 @@ assistant, the keyboard), <strong>Project</strong> (this project&#39;s setup) an
 </tr>
 </thead>
 <tbody><tr>
-<td>Theme</td>
-<td>Light, Dark, or Auto (follows macOS)</td>
+<td>Mode</td>
+<td>Auto (follows macOS), Light or Dark</td>
 </tr>
 <tr>
 <td>Colour</td>
-<td>Indigo, Violet, Emerald, Ember, Rose, Amber, Graphite, or any colour you pick</td>
+<td>The theme&#39;s own, Cobalt, Sea, Ember, Rose, Amber, Plum, Graphite, or any colour you pick; it&#39;s adjusted if it would be hard to read</td>
 </tr>
 <tr>
 <td>Type</td>
-<td>Inter, Plex or Mono</td>
+<td>The theme&#39;s, System, Grotesk, Plex, Serif or Mono</td>
+</tr>
+<tr>
+<td>Corners</td>
+<td>The theme&#39;s, Tight, Soft or Round</td>
 </tr>
 <tr>
 <td>Text size</td>
@@ -71,15 +81,27 @@ assistant, the keyboard), <strong>Project</strong> (this project&#39;s setup) an
 <td>Comfortable or Compact</td>
 </tr>
 <tr>
+<td>Motion</td>
+<td>Auto (follows macOS <strong>Reduce motion</strong>), Full or Reduced</td>
+</tr>
+<tr>
 <td>Contrast</td>
-<td>Normal, High (solid surfaces, stronger text and lines), or follow macOS <strong>Increase contrast</strong></td>
+<td>Normal, High (solid surfaces, every text colour at 7:1), or follow macOS <strong>Increase contrast</strong></td>
 </tr>
 <tr>
 <td>Language</td>
 <td>English or Français (Canada); follows macOS by default</td>
 </tr>
 </tbody></table>
-</div><p>Hermione also follows macOS <strong>Reduce motion</strong> and <strong>Reduce transparency</strong>.</p>
+</div><p><strong>Your own picture.</strong> <strong>Choose…</strong> under <em>Picture</em> puts any image behind the
+app. It&#39;s shrunk to fit and kept on this Mac only. The sidebar, menus, the
+palette and the board&#39;s columns turn to frosted glass over it; <strong>Dim</strong> and
+<strong>Blur</strong> tune how much shows through. High contrast hides the picture.</p>
+<p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: The board over a picture"><img class="only-light" src="../assets/img/picture-light.webp" alt="The board over a picture" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/picture-dark.webp" alt="The board over a picture" loading="lazy" width="2000" height="1250"></button><figcaption>The board over a picture</figcaption></figure></p>
+<p><strong>Your own themes.</strong> <strong>Save as my theme</strong> keeps the current mix (theme, colour,
+type and corners) as a new card in the gallery. <strong>Share as a file</strong> saves it as
+a <code>.hermione-theme.json</code> anyone can add with <strong>Add a theme file</strong>. A file whose
+text would be too faint to read is refused, with the reason.</p>
 <h2 id="project"><a class="anchor" href="#project" aria-label="Link to this section">#</a>Project</h2>
 <p>Name, description, icon and colour. The <strong>key</strong> prefixes every issue and can only
 change while the project has no issues. <strong>Archive project</strong> hides it from the

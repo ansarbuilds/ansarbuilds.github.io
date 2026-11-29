@@ -55,6 +55,8 @@ export const PROJECTS = [
       "To make a tiny 2B model reliable on Hermione's exact tool schema, we generated 30,000 synthetic Hermione requests per variant and fine-tuned Qwen3.5-2B with Unsloth QLoRA on Runpod A40 and L40S GPUs, then quantized to 4-bit GGUF with CUDA-built llama.cpp.",
       "Every model had to clear an 85% exact-match gate on 500 unseen requests. hermione-2b hit 92.6% (97.2% right tools) and hermione-2b-web hit 91.2% (96.2% right tools). A larger Qwen3-4B run on an H100 scored 74.8% due to a chat-template mismatch and was held back automatically.",
       "Both passing models are hosted on Hugging Face, signed offline with an Ed25519 key on the Mac, and attached to GitHub Release v0.2.0 so Hermione verifies both the signature and SHA-256 before loading any model.",
+      "The interface was then rebuilt around a theme engine: six themes with light and dark sides, any accent, type and corners, and your own picture behind frosted glass, with every combination contrast-checked and themes shared as files. Motion follows the same system as this site: menus grow from the pointer, the sidebar highlight slides, and the Ask panel rises from a glass pill.",
+      "A small MCP bridge lets Claude Code, Delta, Antigravity and other AI apps drive the same tools through a private socket the Mac app serves, so changes show at once and land in Undo.",
     ],
     how: [
       "Generate 30,000 synthetic Hermione conversations (28,800 train, 600 val, 600 held-out test) across 26+ request types.",
