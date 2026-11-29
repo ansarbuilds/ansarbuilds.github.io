@@ -143,19 +143,26 @@ the folder flushed. In a browser it&#39;s IndexedDB.</li>
 never do something the interface wouldn&#39;t allow.</p>
 <h2 id="the-assistant"><a class="anchor" href="#the-assistant" aria-label="Link to this section">#</a>The assistant</h2>
 <ul>
-<li><strong>Tools:</strong> <code>packages/core/src/assistant/tools.ts</code> defines the 19 workspace
+<li><strong>Tools:</strong> <code>packages/core/src/assistant/tools.ts</code> defines the 54 workspace
 tools with JSON-schema arguments. The built-in engine, the model&#39;s tool list
 and the training data are all generated from it; CI fails if <code>ml/tools.json</code>
 drifts from it.</li>
 <li><strong>Built-in engine:</strong> <code>engine.ts</code>, pattern rules for keys, statuses, people,
-dates, priorities, points, labels and sprints. Answers offline, instantly.</li>
+dates, priorities, points, labels, sprints, pages, releases and every view.
+It reads a request clause by clause, remembers the previous answer for
+follow-ups and corrections, and runs the parts it understood, naming the rest.
+Answers offline, instantly. A 236-request corpus test guards it.</li>
 <li><strong>Model client:</strong> <code>model.ts</code> talks to any OpenAI-compatible server
 (<code>/v1/chat/completions</code>, temperature 0.1) with the tools, the instructions in
-<code>prompt.ts</code> and the project context. With web on, it runs up to three rounds
-of <code>web_search</code> / <code>read_web_page</code> before answering.</li>
+<code>prompt.ts</code> and the project context (including the open issue or page). It
+can call read tools (search, issue details, read a page, summaries) and see
+the results, up to four rounds, before answering. With web on, it runs up to
+three rounds of <code>web_search</code> / <code>read_web_page</code> too.</li>
 <li><strong>Executor:</strong> <code>execute.ts</code> and <code>plan.ts</code> turn tool calls into ordinary
 workspace changes, enforce the limits (a plan above five changes, at most 25),
-and describe each step in words.</li>
+and describe each step in words. Each answer becomes one named undo entry, and
+Undo under an answer reverts it only while nothing newer was saved. Why it
+works this way: <code>docs/decisions/005-assistant.md</code> in the repository.</li>
 </ul>
 <h2 id="the-model-runtime"><a class="anchor" href="#the-model-runtime" aria-label="Link to this section">#</a>The model runtime</h2>
 <p>The Mac app bundles llama.cpp&#39;s <code>llama-server</code> (build <code>b12823</code>, pinned in

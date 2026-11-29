@@ -36,7 +36,7 @@ export const PROJECTS = [
     title: "Hermione",
     kind: "Local-first workspace & on-device AI for Mac",
     accent: "violet",
-    status: "Open source desktop app · v0.2.0 + 2 live models on Hugging Face",
+    status: "Open source desktop app · v0.3.0 + 2 live models on Hugging Face",
     icon: "/shots/hermione/icon.png",
     shots: ["/shots/hermione/board-dark.jpg", "/shots/hermione/board-light.jpg"],
     hook: "A local-first Jira and Confluence workspace for Mac, driven by custom fine-tuned 2B AI models (92.6% exact match) that run offline via llama.cpp. Built and trained for $288.66 total.",
@@ -70,7 +70,7 @@ export const PROJECTS = [
     links: [
       { label: "Standalone story & technical page", href: "/p/hermione/" },
       { label: "Models on Hugging Face", href: "https://huggingface.co/ansarbuilds/hermione-models", external: true },
-      { label: "Download Mac app (v0.2.0)", href: "https://github.com/ansarbuilds/Hermione/releases", external: true },
+      { label: "Download Mac app (v0.3.0)", href: "https://github.com/ansarbuilds/Hermione/releases", external: true },
       { label: "Source on GitHub", href: "https://github.com/ansarbuilds/Hermione", external: true },
     ],
   },

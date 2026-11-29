@@ -73,10 +73,21 @@ Right-click Hermione in Applications → <strong>Open</strong> → <strong>Open<
 <p><strong>&quot;Hermione is damaged and can&#39;t be opened.&quot;</strong>
 macOS is being strict about a downloaded file. Run this once, then open it again:</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">xattr -dr com.apple.quarantine /Applications/Hermione.app</code></pre></div>
-<p><strong>The assistant says it didn&#39;t catch that.</strong>
+<p><strong>The assistant says it&#39;s not sure what to do.</strong>
 The built-in engine understands plain, common sentences. Try naming the issue key
 and a verb (&quot;move HER-3 to done&quot;), or set up Hermione AI or your own model in
-<strong>Settings → Assistant</strong> for looser language.</p>
+<strong>Settings → Assistant</strong> for looser language. If it says it <em>can&#39;t</em> do
+something, it names the place in Settings that can. If it understood only part
+of a request, it does that part and tells you which part it skipped.</p>
+<p><strong>Undo under an older answer says other changes came after.</strong>
+Undo under an answer takes back only that answer. If something changed since, it
+won&#39;t undo the newer change instead. Open <strong>History</strong> (<strong>⇧⌘H</strong>) to step back to
+before it, or undo the newer changes first.</p>
+<p><strong>How do I start a project fresh?</strong>
+Ask the assistant to &quot;clear the project&quot;. After you confirm, every issue and page
+goes to the Trash and sprints and releases are removed. One Undo brings it all
+back. To delete the project itself, use <strong>Settings → Project → Delete this
+project</strong>.</p>
 <p><strong>&quot;I couldn&#39;t reach your model.&quot;</strong>
 Your model server isn&#39;t running at the address in <strong>Settings → Assistant → Your
 model</strong>. Start it (<code>llama-server -m … --jinja --port 8080</code>) and press <strong>Test
