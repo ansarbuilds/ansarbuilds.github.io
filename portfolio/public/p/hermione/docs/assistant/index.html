@@ -96,31 +96,125 @@ turn on web answers, and even then only the search words go.</p>
 <td>A comment</td>
 </tr>
 <tr>
-<td><code>archive HER-7 and HER-8</code></td>
+<td><code>tell me about HER-5</code></td>
+<td>Everything about one issue: description, people, subtasks, links, latest comments</td>
+</tr>
+<tr>
+<td><code>move all bugs in review to done</code> · <code>assign all unassigned bugs to me</code> · <code>make all overdue issues urgent</code></td>
+<td>One change to every issue that matches, shown as a plan first</td>
+</tr>
+<tr>
+<td><code>show bugs labelled web</code> · <code>what&#39;s in the current sprint?</code></td>
+<td>Lists matching issues, using the <a href="../issues/">filter words</a></td>
+</tr>
+<tr>
+<td><code>HER-1 blocks HER-2</code> · <code>HER-5 is a duplicate of HER-2</code> · <code>link HER-3 to HER-4</code></td>
+<td>Links two issues</td>
+</tr>
+<tr>
+<td><code>what do our docs say about deploys?</code> · <code>find pages about onboarding</code></td>
+<td>Finds pages, with the lines that match</td>
+</tr>
+<tr>
+<td><code>archive HER-7 and HER-8</code> · <code>archive everything that&#39;s done</code></td>
 <td>Archives them, after asking</td>
 </tr>
 <tr>
-<td><code>switch to dark mode</code> · <code>make the text bigger</code> · <code>use violet</code></td>
+<td><code>delete HER-7</code> · <code>delete all done issues</code> · <code>delete the page called Old notes</code></td>
+<td>Moves them to the Trash, after asking</td>
+</tr>
+<tr>
+<td><code>clear the project</code> · <code>delete everything, I want to start fresh</code></td>
+<td>Empties the project, after asking: every issue and page to the Trash, sprints and releases removed. One Undo brings it all back</td>
+</tr>
+<tr>
+<td><code>restore HER-7</code> · <code>restore the page called Old notes</code> · <code>restore everything from the Trash</code></td>
+<td>Brings deleted issues and pages back. A page title matches exactly first</td>
+</tr>
+<tr>
+<td><code>remove the label web from HER-5</code> · <code>remove me from HER-5</code> · <code>remove the due date from HER-5</code></td>
+<td>Changes just that part. Removing part of an issue never deletes the issue</td>
+</tr>
+<tr>
+<td><code>push HER-5&#39;s deadline by a week</code> · <code>lower the priority of HER-5</code> · <code>make HER-7 a subtask of HER-1</code> · <code>add HER-5 to release 1.0</code></td>
+<td>Changes one field</td>
+</tr>
+<tr>
+<td><code>create 3 tasks: design, build, test</code> · <code>add a subtask to HER-3: write tests</code> · <code>remind me to send the invoice friday</code></td>
+<td>Several issues, a subtask, or a task for you with a date</td>
+</tr>
+<tr>
+<td><code>create a bug: crash on save and assign it to me</code></td>
+<td>&quot;it&quot; means the issue just made</td>
+</tr>
+<tr>
+<td><code>log 2h on HER-5</code> · <code>watch HER-5</code> · <code>clone HER-5</code> · <code>move HER-5 to the top of the backlog</code> · <code>find duplicates of HER-5</code></td>
+<td>Time, watching, copying, ranking, look-alikes</td>
+</tr>
+<tr>
+<td><code>what should I work on next?</code> · <code>what&#39;s on my plate today</code> · <code>who&#39;s working on what?</code> · <code>what&#39;s the velocity?</code> · <code>what&#39;s in the 1.0 release?</code></td>
+<td>Ranked answers from the real data</td>
+</tr>
+<tr>
+<td><code>set the sprint goal to ship sign-in</code> · <code>extend the sprint by 3 days</code> · <code>start Sprint 4</code></td>
+<td>Changes the sprint</td>
+</tr>
+<tr>
+<td><code>create a release called 1.0</code> · <code>create a goal: double signups</code> · <code>add a label called security</code> · <code>set a WIP limit of 3 on in progress</code></td>
+<td>Releases, goals, labels, column limits</td>
+</tr>
+<tr>
+<td><code>summarise this page</code> · <code>add a section to How we work about code review</code> · <code>turn this page into tasks</code> · <code>write a spec for HER-1</code> · <code>make the page Salaries private</code></td>
+<td>The page on screen, or any page by name</td>
+</tr>
+<tr>
+<td><code>switch to dark mode</code> · <code>turn off dark mode</code> · <code>make the text bigger</code> · <code>use violet</code></td>
 <td>Changes the app</td>
 </tr>
 <tr>
-<td><code>go to the roadmap</code> · <code>open HER-12</code></td>
+<td><code>go to the roadmap</code> · <code>open HER-12</code> · <code>open reports</code> · <code>open my day</code> · <code>open How we work</code> · <code>open settings for automations</code> · <code>open the trash</code></td>
 <td>Takes you there</td>
 </tr>
 </tbody></table>
-</div><p>Corrections work too: after &quot;move HER-2 to review&quot;, &quot;oops, I meant in progress&quot;
-fixes it.</p>
+</div><h3 id="follow-ups"><a class="anchor" href="#follow-ups" aria-label="Link to this section">#</a>Follow-ups</h3>
+<p>The assistant remembers its last answer, with either engine:</p>
+<ul>
+<li><code>same for HER-6</code> or <code>HER-7 too</code> repeats it on another issue.</li>
+<li><code>oops, I meant in progress</code> or <code>no, HER-6</code> takes the last answer back and does
+the corrected one, as long as nothing else changed in between. Only a bare
+value counts as a correction (a status, priority, person, date, type or key):
+<code>actually, what&#39;s blocked?</code> is a new question and changes nothing. If the
+corrected version needs your OK first, the last answer stays until you give
+it, and if the fix fails, the last answer is put back.</li>
+<li><code>yes</code> / <code>do it</code> answers a question it&#39;s waiting on; <code>no</code> / <code>cancel</code> drops it.</li>
+<li><code>undo</code> takes back its last answer; <code>redo</code> puts it back.</li>
+<li><code>what did you just do?</code> lists its last steps.</li>
+</ul>
+<p>When a sentence has several parts and one of them isn&#39;t understood, it does the
+rest and says which part it left out, instead of failing the whole request.</p>
+<p>Some things live only in Settings: statuses, people, automations, custom fields,
+emptying the Trash. Ask for one and it tells you where, and doesn&#39;t make an issue
+with those words.</p>
 <h2 id="plans-before-big-changes"><a class="anchor" href="#plans-before-big-changes" aria-label="Link to this section">#</a>Plans before big changes</h2>
 <p>When one request would change more than five things, or a model proposes more
 than one change, Hermione shows the plan first: every step in words, each with a
 tick box. Untick what you don&#39;t want, then <strong>Apply</strong>, or <strong>Cancel</strong>.</p>
 <p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: A plan before applying"><img class="only-light" src="../assets/img/assistant-plan-light.webp" alt="A plan before applying" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/assistant-plan-dark.webp" alt="A plan before applying" loading="lazy" width="2000" height="1250"></button><figcaption>A plan before applying</figcaption></figure></p>
-<p>Some things always ask first, whatever their size: archiving issues and
-completing a sprint. One request can never change more than 25 things.</p>
+<p>A change to &quot;all&quot; of something (<code>move all bugs in review to done</code>) is worked out
+into the exact issues it matches before you see it, so the plan lists them by key.</p>
+<p>Some things always ask first, whatever their size: archiving or deleting issues,
+deleting a page, clearing the project, and completing a sprint. One request can
+never be more than 25 changes. Nothing is deleted for good: deleted issues and
+pages stay in <strong>Settings → Trash</strong> for 30 days.</p>
 <h2 id="undo"><a class="anchor" href="#undo" aria-label="Link to this section">#</a>Undo</h2>
 <p>Every answer that changed something has <strong>Undo this</strong> (or <strong>Undo these 6
-changes</strong>), and everything the assistant does also goes into the normal undo
-history (<strong>⌘Z</strong>, <strong>⇧⌘H</strong>) and each issue&#39;s <strong>History</strong>. Fields the assistant set
+changes</strong>). Each answer is one step in the undo history, named after what you
+said (<code>Assistant: “move all bugs in review to done”</code>), so <strong>⌘Z</strong> and <strong>⇧⌘H</strong>
+treat it as one thing too.</p>
+<p>Undo under an answer takes back exactly that answer. If you or the assistant
+changed something since, it won&#39;t undo the newer change by mistake: it says so,
+and you can step back in <strong>History</strong> (<strong>⇧⌘H</strong>). Everything also shows in each
+issue&#39;s <strong>History</strong>. Fields the assistant set
 carry a small mark with the sentence that set them.</p>
 <h2 id="how-it-understands-you"><a class="anchor" href="#how-it-understands-you" aria-label="Link to this section">#</a>How it understands you</h2>
 <p>The assistant has two engines, and uses them in order.</p>
@@ -129,7 +223,7 @@ carry a small mark with the sentence that set them.</p>
   B --&gt;|yes| C[Tool calls]
   B --&gt;|no| D{A model is set up?}
   D --&gt;|yes| E[Model on this Mac] --&gt; C
-  D --&gt;|no| F[Asks you to rephrase, with examples]
+  D --&gt;|no| F[Says what it can't do and where to go, or asks you to rephrase]
   C --&gt; G{More than 5 changes, or several from a model?}
   G --&gt;|yes| H[Plan: tick, Apply]
   G --&gt;|no| I[Runs, with Undo]
@@ -143,7 +237,9 @@ milliseconds, offline, with no model at all. This is what you get by default.</l
 <li><strong>A model</strong>, if one is set up, for anything the engine can&#39;t place: vague
 requests, long sentences with several things in them, questions. It sees the
 same tools and a short description of the project, and answers with tool
-calls. Choose one in <strong>Settings → Assistant</strong>:<ul>
+calls. It can look things up first (search, issue details, a page&#39;s text)
+and read the results before it answers, so &quot;which of my issues is most
+urgent?&quot; gets a real answer. Choose one in <strong>Settings → Assistant</strong>:<ul>
 <li><strong>Hermione AI</strong> (Pro): Hermione&#39;s own model, trained for exactly these tools,
 downloaded once and run on your Mac. See <a href="../models/">Hermione AI models</a>.</li>
 <li><strong>Your own model</strong>: any OpenAI-compatible server, such as llama.cpp, Ollama,
@@ -152,7 +248,13 @@ LM Studio or vLLM, usually on your Mac.</li>
 </li>
 </ol>
 <p>Whichever engine answers, the same checks run before anything changes: the
-workflow&#39;s rules, the limits above, and confirmation for archive and complete.</p>
+workflow&#39;s rules, the limits above, and confirmation for archiving, deleting,
+clearing and completing.</p>
+<p>When the assistant can&#39;t do something, it says so and tells you where to go:
+&quot;invite a teammate&quot; points to <strong>Settings → People</strong>, &quot;delete this project
+permanently&quot; to <strong>Settings → Project</strong>, &quot;email the team&quot; to mentioning them in a
+comment. Only a sentence it truly can&#39;t read gets &quot;I&#39;m not sure what to do with
+that&quot;, with examples.</p>
 <h2 id="every-tool"><a class="anchor" href="#every-tool" aria-label="Link to this section">#</a>Every tool</h2>
 <p>The assistant can do exactly these things and nothing else. The list is one file
 in the code (<code>packages/core/src/assistant/tools.ts</code>); the built-in engine, the
@@ -168,7 +270,7 @@ model and the training data all use it.</p>
 <tbody><tr>
 <td><code>navigate</code></td>
 <td>view</td>
-<td>Opens a view (home, board, backlog, issues, sprints, roadmap, releases, pages, inbox, settings) or an issue</td>
+<td>Opens a view (home, my day, board, backlog, issues, sprints, roadmap, calendar, workload, goals, reports, releases, triage, pages, inbox, settings, trash), an issue, a page, or a section of Settings</td>
 </tr>
 <tr>
 <td><code>set_theme</code></td>
@@ -198,12 +300,32 @@ model and the training data all use it.</p>
 <tr>
 <td><code>search_issues</code></td>
 <td>read</td>
-<td>Finds issues by text, status, assignee, priority, type, or overdue</td>
+<td>Finds issues by text, status, assignee, priority, type, overdue, blocked, release, or any filter query; open issues first, by priority</td>
+</tr>
+<tr>
+<td><code>issue_details</code></td>
+<td>read</td>
+<td>Everything about one issue</td>
+</tr>
+<tr>
+<td><code>similar_issues</code></td>
+<td>read</td>
+<td>Issues that look like one issue: possible duplicates</td>
+</tr>
+<tr>
+<td><code>search_pages</code></td>
+<td>read</td>
+<td>Finds pages by their words, with the matching lines</td>
+</tr>
+<tr>
+<td><code>read_page</code></td>
+<td>read</td>
+<td>A page&#39;s text, for summarising or answering from it</td>
 </tr>
 <tr>
 <td><code>summarize</code></td>
 <td>read</td>
-<td>The state of the sprint, your work, or the project</td>
+<td>The sprint, your work, today, what to do next, who&#39;s on what, velocity, a release, or the project</td>
 </tr>
 <tr>
 <td><code>catch_up</code></td>
@@ -216,14 +338,54 @@ model and the training data all use it.</p>
 <td>One issue with any of its fields, parent and description</td>
 </tr>
 <tr>
+<td><code>clone_issue</code></td>
+<td>change</td>
+<td>Copies an issue</td>
+</tr>
+<tr>
 <td><code>update_issues</code></td>
 <td>change</td>
-<td>Changes fields on one or more issues by key: status, assignee, priority, points, due date, type, sprint, labels, summary</td>
+<td>Changes fields on issues by key, or on every issue a filter query matches: status, assignee, priority (or one step higher/lower), points, due date (or shift it), start date, type, sprint, labels, summary, description, parent, release, goal</td>
+</tr>
+<tr>
+<td><code>rank_issue</code></td>
+<td>change</td>
+<td>Moves an issue to the top or bottom, or above another</td>
+</tr>
+<tr>
+<td><code>link_issues</code> · <code>unlink_issues</code></td>
+<td>change</td>
+<td>Links two issues (blocks, is blocked by, relates to, duplicates), or removes the link</td>
 </tr>
 <tr>
 <td><code>comment</code></td>
 <td>change</td>
-<td>Adds a comment</td>
+<td>Adds a comment to an issue or a page; @names become real mentions</td>
+</tr>
+<tr>
+<td><code>delete_comment</code></td>
+<td>change, asks first</td>
+<td>Deletes your latest comment on an issue, or all of yours (<code>all</code>); never anyone else&#39;s</td>
+</tr>
+<tr>
+<td><code>log_work</code></td>
+<td>change</td>
+<td>Logs time on an issue</td>
+</tr>
+<tr>
+<td><code>watch_issue</code> · <code>vote_issue</code></td>
+<td>change</td>
+<td>Watches or votes for an issue, or stops</td>
+</tr>
+<tr>
+<td><code>triage_issues</code></td>
+<td>change</td>
+<td>Accepts, snoozes or declines captured issues</td>
+</tr>
+<tr>
+<td><code>unarchive_issues</code></td>
+<td>change</td>
+<td>Brings archived issues back</td>
 </tr>
 <tr>
 <td><code>create_sprint</code></td>
@@ -246,19 +408,104 @@ model and the training data all use it.</p>
 <td>Completes the active sprint, sending unfinished work to the backlog or the next sprint</td>
 </tr>
 <tr>
+<td><code>update_sprint</code></td>
+<td>change</td>
+<td>Renames a sprint, sets its goal, or moves its end date</td>
+</tr>
+<tr>
+<td><code>delete_sprint</code></td>
+<td>change, asks first</td>
+<td>Deletes a planned sprint; its issues go to the backlog</td>
+</tr>
+<tr>
+<td><code>create_release</code> · <code>update_release</code></td>
+<td>change</td>
+<td>Makes a release, or renames, dates or ships one</td>
+</tr>
+<tr>
+<td><code>delete_release</code></td>
+<td>change, asks first</td>
+<td>Deletes a release</td>
+</tr>
+<tr>
+<td><code>create_goal</code></td>
+<td>change</td>
+<td>Makes a goal for a quarter</td>
+</tr>
+<tr>
 <td><code>create_page</code></td>
 <td>change</td>
-<td>Writes a new page, optionally under another</td>
+<td>Writes a new page, optionally under another; “create meeting notes” starts one with today&#39;s date</td>
+</tr>
+<tr>
+<td><code>update_page</code></td>
+<td>change</td>
+<td>Adds a section to a page, replaces its text, or renames it</td>
+</tr>
+<tr>
+<td><code>move_page</code> · <code>archive_page</code> · <code>page_privacy</code></td>
+<td>change</td>
+<td>Moves a page under another, archives it, or makes it private or shared</td>
+</tr>
+<tr>
+<td><code>issues_from_page</code></td>
+<td>change, asks first</td>
+<td>Turns a page&#39;s open checklist items and bullets into issues</td>
 </tr>
 <tr>
 <td><code>draft</code></td>
 <td>change</td>
-<td>Writes a retro, release notes or a status update from the project&#39;s real data</td>
+<td>Writes a retro, release notes, a status update, or a spec for an issue from the project&#39;s real data</td>
 </tr>
 <tr>
 <td><code>archive_issues</code></td>
 <td>change, asks first</td>
-<td>Archives issues (they can be restored)</td>
+<td>Archives issues by key or query (they can be restored)</td>
+</tr>
+<tr>
+<td><code>delete_issues</code></td>
+<td>change, asks first</td>
+<td>Moves issues to the Trash, by key or query</td>
+</tr>
+<tr>
+<td><code>delete_page</code></td>
+<td>change, asks first</td>
+<td>Moves a page to the Trash</td>
+</tr>
+<tr>
+<td><code>restore_from_trash</code></td>
+<td>change</td>
+<td>Brings issues or pages back from the Trash, by key, page title, or everything with <code>all</code></td>
+</tr>
+<tr>
+<td><code>clear_project</code></td>
+<td>change, asks first</td>
+<td>Starts the project fresh: issues and pages to the Trash, sprints and releases removed, as one Undo</td>
+</tr>
+<tr>
+<td><code>rename_project</code></td>
+<td>change</td>
+<td>Renames the project or changes its description</td>
+</tr>
+<tr>
+<td><code>create_label</code> · <code>delete_label</code></td>
+<td>change (delete asks first)</td>
+<td>Makes or deletes a label</td>
+</tr>
+<tr>
+<td><code>set_wip_limit</code></td>
+<td>change</td>
+<td>Limits how many issues a column can hold</td>
+</tr>
+<tr>
+<td><code>save_view</code></td>
+<td>change</td>
+<td>Saves a filter as a view</td>
+</tr>
+<tr>
+<td><code>create_recurring</code></td>
+<td>change</td>
+<td>An issue that comes back every day, week or month</td>
 </tr>
 <tr>
 <td><code>web_search</code></td>
@@ -288,7 +535,8 @@ saved on your Mac in the same format as the training data. Under <strong>Recent
 actions</strong>, download them as <code>hermione-training.jsonl</code>, ready for <a href="../train-your-own/">training your
 own model</a>.</p>
 <h2 id="when-it-doesn39t-understand"><a class="anchor" href="#when-it-doesn39t-understand" aria-label="Link to this section">#</a>When it doesn&#39;t understand</h2>
-<p>It says so, with examples of what it can do. Rephrase with an issue key and a
+<p>It says so, with examples of what it can do. If it understood part of what you
+said, it does that part and names the part it skipped. Rephrase with an issue key and a
 plain verb (&quot;move HER-3 to done&quot;), or set up Hermione AI or your own model for
 looser language.</p>
 
