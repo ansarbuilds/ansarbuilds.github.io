@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use Hermione from AI apps · Hermione docs</title>
+<meta name="description" content="Let Claude Code, Delta, Antigravity, Cursor and other MCP apps look things up and make changes in Hermione, with their own model.">
+<link rel="canonical" href="https://ansarbuilds.dev/p/hermione/docs/ai-apps/">
+<meta property="og:title" content="Use Hermione from AI apps · Hermione docs">
+<meta property="og:description" content="Let Claude Code, Delta, Antigravity, Cursor and other MCP apps look things up and make changes in Hermione, with their own model.">
+<meta property="og:image" content="https://ansarbuilds.dev/p/hermione/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.png">
+<script>try{const t=localStorage.getItem("hermione-docs-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../introduction/"><img src="../assets/icon.png" alt="" width="26" height="26">Hermione <span>Docs</span></a>
+  <button class="search-open" type="button" aria-label="Search the docs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+  <nav class="top-links" aria-label="Elsewhere">
+    <a href="../../">Product</a>
+    <a href="https://huggingface.co/ansarbuilds/hermione-models" target="_blank" rel="noopener">Models</a>
+    <a href="https://github.com/ansarbuilds/Hermione" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme" type="button" aria-label="Switch light or dark"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/" aria-current="page">Use Hermione from AI apps</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
+    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.3.0</span></a>
+  </aside>
+  <main id="content" class="content">
+    <article>
+      <p class="crumb">The assistant</p>
+      <h1>Use Hermione from AI apps</h1>
+<p>Coding agents and chat apps that speak MCP (the Model Context Protocol) can
+use Hermione directly: &quot;make a bug for the crash I just fixed and put it in
+this sprint&quot;, &quot;what&#39;s left in the sprint?&quot;, &quot;move everything I finished
+today to Done&quot;. Claude Code, Delta, Antigravity, Cursor and Claude Desktop
+all work.</p>
+<p>The app&#39;s own model does the thinking, on the plan you already pay for.
+Hermione doesn&#39;t call any paid API and doesn&#39;t need a key. Everything
+stays on your Mac: the AI app talks to Hermione through a private file in
+Hermione&#39;s data folder, not over the network.</p>
+<h2 id="set-it-up"><a class="anchor" href="#set-it-up" aria-label="Link to this section">#</a>Set it up</h2>
+<p>You need the Hermione desktop app and Node 18 or later (<code>node -v</code> in
+Terminal). <strong>Settings → Assistant → Use Hermione from AI apps</strong> shows the
+lines below with Copy buttons.</p>
+<p><strong>Claude Code</strong> (and Delta, which runs Claude Code):</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-sh">claude mcp add --scope user hermione -- node &quot;/Applications/Hermione.app/Contents/Resources/mcp/hermione-mcp.mjs&quot;</code></pre></div>
+<p><strong>Antigravity, Cursor, Claude Desktop and others:</strong> add this to the app&#39;s
+MCP settings (Antigravity keeps them in <code>~/.gemini/config/mcp_config.json</code>;
+add <code>hermione</code> next to any servers already there):</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;hermione&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/Applications/Hermione.app/Contents/Resources/mcp/hermione-mcp.mjs&quot;]
+    }
+  }
+}</code></pre></div>
+<p>If the app can&#39;t find <code>node</code>, put its full path from <code>which node</code> in
+<code>command</code> (apps opened from the Dock don&#39;t always see your Terminal&#39;s
+<code>PATH</code>).</p>
+<h2 id="what-it-can-do"><a class="anchor" href="#what-it-can-do" aria-label="Link to this section">#</a>What it can do</h2>
+<ul>
+<li><strong>Every assistant tool, by name.</strong> Find and summarise issues, create and
+edit them, comment, plan and run sprints, releases, goals, pages and
+labels: the same tools the <a href="../assistant/">assistant</a> uses, with the same
+rules, except the ones that move Hermione&#39;s window around.</li>
+<li><strong><code>hermione_ask</code></strong> hands a request to Hermione&#39;s own assistant in plain
+words, and it answers with the built-in engine or your Hermione AI model.</li>
+<li><strong><code>hermione_projects</code></strong> lists your projects. Every tool takes an optional
+<code>project</code> (a name, key like <code>HER</code>, or slug); without one it uses the
+project you opened last.</li>
+</ul>
+<h2 id="safe-by-default"><a class="anchor" href="#safe-by-default" aria-label="Link to this section">#</a>Safe by default</h2>
+<ul>
+<li>Changes show in Hermione&#39;s window at once, and each one is a step in
+<strong>Undo</strong>, labelled with the app that made it (&quot;Claude Code: HER-4: move
+to Done&quot;).</li>
+<li>Deleting, archiving, clearing and completing a sprint wait for your OK,
+as they do in the assistant: the AI app has to ask you and call again.
+Deleted things go to the Trash for 30 days.</li>
+<li>If Hermione isn&#39;t running, the first request opens it in the background.</li>
+<li>Only you can reach the connection (the file is readable by your user
+only), and Hermione is still the only thing that writes its data, so
+nothing can be lost to two apps saving at once.</li>
+</ul>
+
+      <footer class="pager">
+        <a class="prev" href="../assistant/"><span>Previous</span>The assistant</a>
+        <a class="next" href="../models/"><span>Next</span>Hermione AI models</a>
+      </footer>
+      <p class="edit"><a href="https://github.com/ansarbuilds/Hermione/blob/main/docs/guide/ai-apps.md" target="_blank" rel="noopener">Edit this page on GitHub</a></p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#set-it-up">Set it up</a></li><li><a href="#what-it-can-do">What it can do</a></li><li><a href="#safe-by-default">Safe by default</a></li></ul></nav>
+</div>
+<dialog class="search" aria-label="Search">
+  <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
+  <ul class="results" role="listbox"></ul>
+</dialog>
+<dialog class="lightbox" aria-label="Screenshot"><img alt=""></dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

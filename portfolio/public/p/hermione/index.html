@@ -270,7 +270,7 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
     <p class="hero-meta">Free · Apache-2.0 · Apple silicon · macOS 11+</p>
     <div class="stage">
       <div class="window" id="window">
-        <video autoplay muted loop playsinline preload="metadata" poster="/p/hermione/shots/board.webp" aria-label="Hermione's board, issue view and assistant in use">
+        <video autoplay muted loop playsinline preload="metadata" poster="/p/hermione/shots/board.webp" aria-label="Hermione's board, the assistant, and the theme gallery switching themes in use">
           <source src="/p/hermione/loop.mp4" type="video/mp4">
         </video>
       </div>
@@ -309,6 +309,7 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-pages" id="t-pages">Pages</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-reports" id="t-reports">Reports &amp; goals</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-move" id="t-move">Getting around</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-look" id="t-look">Make it yours</button>
     </div>
   </div>
   <div class="wrap" style="text-align:left">
@@ -381,6 +382,20 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
       </div>
       <div class="shot"><img src="/p/hermione/shots/command-palette.webp" alt="The command palette open over the app" loading="lazy" width="1800" height="1125"></div>
     </div>
+    <div class="panel" role="tabpanel" id="p-look" aria-labelledby="t-look" hidden>
+      <div>
+        <h3>Six themes, and your own picture.</h3>
+        <p>A calm, Mac-like look by default: warm stone, ink and one accent. Then make it yours, and every choice stays readable.</p>
+        <ul>
+          <li><b>Six themes</b>: Stone, Paper, Graphite, Harbour, Clay and Terminal, each with a light and a dark side.</li>
+          <li><b>Any colour</b>, the type and the corners. Colours that would be hard to read are adjusted for you.</li>
+          <li><b>Your own picture</b> behind it all; the sidebar, menus and board turn to frosted glass over it.</li>
+          <li><b>Save and share</b> your mix as a theme file. High contrast reaches 7:1, and motion follows Reduce motion.</li>
+        </ul>
+        <p><a href="/p/hermione/docs/settings/#appearance">Appearance guide →</a></p>
+      </div>
+      <div class="shot"><img src="/p/hermione/shots/picture.webp" alt="The board over the person's own picture, with frosted glass columns and menus" loading="lazy" width="1800" height="1125"></div>
+    </div>
   </div>
 </section>
 
@@ -408,7 +423,8 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
     <div class="tools reveal" aria-label="The assistant's tools">
       <code>create_issue</code><code>update_issues</code><code>search_issues</code><code>comment</code><code>archive_issues</code><code>create_sprint</code><code>plan_sprint</code><code>start_sprint</code><code>complete_sprint</code><code>create_page</code><code>draft</code><code>summarize</code><code>catch_up</code><code>navigate</code><code>set_theme</code><code>set_accent</code><code>set_density</code><code>set_text_size</code><code>toggle_sidebar</code><code>web_search</code><code>read_web_page</code>
     </div>
-    <p class="center" style="margin-top:22px"><a href="/p/hermione/docs/assistant/">All 56 tools (54 for the workspace, 2 for the web), and how a request is handled →</a></p>
+    <p class="center" style="margin-top:22px">It works from your AI apps too: Claude Code, Delta, Antigravity, Cursor and other MCP apps can create and change issues, sprints and pages, or ask Hermione, with their own model and no API key. <a href="/p/hermione/docs/ai-apps/">Set it up →</a></p>
+    <p class="center" style="margin-top:10px"><a href="/p/hermione/docs/assistant/">All 56 tools (54 for the workspace, 2 for the web), and how a request is handled →</a></p>
   </div>
 </section>
 
