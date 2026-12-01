@@ -54,14 +54,19 @@ Apple silicon GPU. Nothing you type goes anywhere.</p>
 <td>The same, plus looking things up online</td>
 </tr>
 <tr>
-<td>Exact match on 500 unseen requests</td>
-<td><strong>92.6%</strong></td>
-<td><strong>91.2%</strong></td>
+<td>Tools it knows</td>
+<td>All 54 (v2, 30 Nov 2026)</td>
+<td>All 54, plus web search and reading pages (v2, 30 Nov 2026)</td>
+</tr>
+<tr>
+<td>Exact match on unseen requests</td>
+<td><strong>95.8%</strong> (240 requests)</td>
+<td><strong>96.7%</strong> (240 requests)</td>
 </tr>
 <tr>
 <td>Right tools, any arguments</td>
-<td>97.2%</td>
-<td>96.2%</td>
+<td>100%</td>
+<td>99.2%</td>
 </tr>
 <tr>
 <td>Base model</td>
@@ -87,6 +92,9 @@ Apple silicon GPU. Nothing you type goes anywhere.</p>
 </div><p>Both are on Hugging Face at
 <a href="https://huggingface.co/ansarbuilds/hermione-models" target="_blank" rel="noopener">ansarbuilds/hermione-models</a>.</p>
 <h2 id="how-good-is-it"><a class="anchor" href="#how-good-is-it" aria-label="Link to this section">#</a>How good is it?</h2>
+<p><em>The breakdown below is from the first Hermione AI 2B (19 workspace tools,
+92.6% exact). Version 2 was trained on every tool and scores 95.8% exact and
+100% right tool on 240 unseen requests, against 42.5% for the untrained model.</em></p>
 <p>The test is strict. 500 requests the model never saw in training, in projects
 with different people, workflows and issue keys. A request counts only if the
 model makes exactly the right calls with exactly the right arguments, the right
