@@ -5,5 +5,5 @@ export const PROJECT_INDEX = [{"slug":"hermione","title":"Hermione","kind":"Loca
 
 // The listed projects, in the order site.js gives (LISTED_SLUGS). Every
 // other project keeps its page working but is left out of lists.
-export const LISTED_PROJECTS = ["hermione","saywhen","haloscript","agent-flight-recorder","sirius"].map((slug) => PROJECT_INDEX.find((p) => p.slug === slug)).filter(Boolean);
+export const LISTED_PROJECTS = ["hermione","saywhen","haloscript","sirius"].map((slug) => PROJECT_INDEX.find((p) => p.slug === slug)).filter(Boolean);
 export const getProject = (slug) => PROJECT_INDEX.find((p) => p.slug === slug);

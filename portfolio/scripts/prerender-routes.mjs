@@ -10,7 +10,7 @@
 import { readFile, writeFile, mkdir, access, copyFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { PROJECTS } from '../src/data/projects.js';
-import { HERO, LISTED_SLUGS, NOW, PERSON as ME, SHIPPED, STORY, MORE, isListed } from '../src/data/site.js';
+import { HERO, LISTED_SLUGS, NOW, PERSON as ME, SHIPPED, STORY, isListed } from '../src/data/site.js';
 import { PLAYGROUND, pathForRoute } from '../src/lib/routes.js';
 import { titleForRoute } from '../src/lib/routeTitle.js';
 import { summarize } from '../src/lib/sentences.js';
@@ -21,7 +21,7 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;
 const exists = (file) => access(file).then(() => true, () => false);
 
 const VIEW_DESCRIPTIONS = {
-  work: 'Everything Mohamed Ansar has shipped or is building now: Hermione, saywhen, Haloscript, Agent Flight Recorder and Sirius.',
+  work: 'Everything Mohamed Ansar has shipped or is building now: Hermione, saywhen, Haloscript and Sirius.',
   'lineage-demo': 'An interactive data lineage explorer: follow a column from source to report.',
 };
 
@@ -167,7 +167,6 @@ await writeFile(resolve(DIST, 'index.html'), page({
     ...STORY.paragraphs.map((text) => `<p>${escape(text)}</p>`),
     `<h2>Building now</h2><ul>${item(NOW.slug, NOW.line)}</ul>`,
     `<h2>Shipped</h2><ul>${SHIPPED.map((spot) => item(spot.slug, spot.line)).join('')}</ul>`,
-    `<h2>More shipped work</h2><ul>${MORE.map((more) => item(more.slug, more.line)).join('')}</ul>`,
     `<h2>Contact</h2><p><a href="mailto:${escape(ME.email)}">${escape(ME.email)}</a> · <a href="${escape(ME.github)}">GitHub</a> · <a href="${escape(ME.linkedin)}">LinkedIn</a></p>`,
   ].join(''),
 }));

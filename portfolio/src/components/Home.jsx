@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { CONTACT, HERO, HOW_I_WORK, MORE, NOW, PERSON, SHIPPED, STORY } from "../data/site";
+import { CONTACT, HERO, HOW_I_WORK, NOW, PERSON, SHIPPED, STORY } from "../data/site";
 import { getProject } from "../data/projectIndex";
 import TELEMETRY from "../data/telemetry.json";
 import { Button, Chips, CountUp, Device, Reveal, Stats } from "./bits";
@@ -136,47 +136,11 @@ function Shipped() {
   );
 }
 
-function More() {
-  return (
-    <section className="ab-section ab-more" id="more" aria-labelledby="more-title">
-      <div className="ab-wrap">
-        <Reveal className="ab-section-head">
-          <p className="ab-kicker">04 · More shipped work</p>
-          <h2 id="more-title" className="sr-only">More shipped work</h2>
-        </Reveal>
-        {MORE.map((item) => (
-          <Reveal as="article" className="ab-more-card" key={item.slug} aria-labelledby={`more-${item.slug}`}>
-            <div>
-              <p className="ab-kicker">{item.tag}</p>
-              <h3 id={`more-${item.slug}`} className="ab-title-l"><a href={projectHref(item.slug)}>{item.title}</a></h3>
-              <p className="ab-line">{item.line}</p>
-              <p className="ab-copy">{item.copy}</p>
-              <div className="ab-actions">
-                {item.links.map((link) => <Button key={link.href} href={link.href} primary={link.primary}>{link.label}</Button>)}
-                <a className="ab-text-link" href={projectHref(item.slug)}>Read more <ArrowRight size={14} aria-hidden="true" /></a>
-              </div>
-            </div>
-            <div className="ab-terminal" aria-label="Illustration of a recorded agent run" role="img">
-              <p className="ab-terminal-bar"><i /><i /><i /><span>flight-recorder investigate</span></p>
-              <p><b className="is-dim">edit</b> payment_service.py <em>−2 lines</em></p>
-              <p><b className="is-dim">run</b> pytest tests/test_payments.py</p>
-              <p><b className="is-bad">fail</b> accepted a duplicate payment</p>
-              <p><b className="is-good">suspect</b> step 3 removed <code>if already_paid</code></p>
-              <p><b className="is-dim">evidence</b> diff + failing assertion</p>
-            </div>
-            <Stats items={item.stats} className="ab-more-stats" />
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function HowIWork() {
   return (
     <section className="ab-section ab-how" id="how" aria-labelledby="how-title">
       <div className="ab-wrap ab-split">
-        <Reveal className="ab-split-label"><p className="ab-kicker">05 · {HOW_I_WORK.title}</p><h2 id="how-title" className="sr-only">{HOW_I_WORK.title}</h2></Reveal>
+        <Reveal className="ab-split-label"><p className="ab-kicker">04 · {HOW_I_WORK.title}</p><h2 id="how-title" className="sr-only">{HOW_I_WORK.title}</h2></Reveal>
         <div>
           <ol className="ab-principles">
             {HOW_I_WORK.points.map(([lead, text], i) => (
@@ -196,7 +160,7 @@ function Contact() {
   return (
     <section className="ab-section ab-contact" id="contact" aria-labelledby="contact-title">
       <div className="ab-wrap">
-        <Reveal><p className="ab-kicker">06 · Contact</p></Reveal>
+        <Reveal><p className="ab-kicker">05 · Contact</p></Reveal>
         <Reveal delay={60}><h2 id="contact-title" className="ab-contact-title">{CONTACT.title}</h2></Reveal>
         <Reveal delay={120}><p className="ab-line">{CONTACT.line}</p></Reveal>
         <Reveal delay={160}><a className="ab-email" href={`mailto:${PERSON.email}`}>{PERSON.email}</a></Reveal>
@@ -216,7 +180,6 @@ export default function Home({ arriving = false }) {
       <Story />
       <Now />
       <Shipped />
-      <More />
       <HowIWork />
       <Contact />
     </>

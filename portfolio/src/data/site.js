@@ -13,7 +13,7 @@
 // The only projects the site lists, in order. Every other project keeps its
 // page at /work/<slug>/ for old links, but is left out of every list, the
 // sitemap and search engines.
-export const LISTED_SLUGS = ["hermione", "saywhen", "haloscript", "agent-flight-recorder", "sirius"];
+export const LISTED_SLUGS = ["hermione", "saywhen", "haloscript", "sirius"];
 export const isListed = (slug) => LISTED_SLUGS.includes(slug);
 
 // Repositories that are private for now. Links to them are left off the site
@@ -143,22 +143,6 @@ export const SHIPPED = [
       { src: "/shots/haloscript/whiteboard_mac.jpg", alt: "The whiteboard on the Mac", caption: "Whiteboard" },
       { src: "/shots/haloscript/board_ipad.jpg", alt: "The whiteboard on iPad with Apple Pencil", caption: "iPad and Apple Pencil" },
       { src: "/shots/haloscript/write_iphone.jpg", alt: "Writing on iPhone", caption: "iPhone", tall: true },
-    ],
-  },
-];
-
-// The rest of the shipped work.
-export const MORE = [
-  {
-    slug: "agent-flight-recorder",
-    tag: "Python package · open source",
-    title: "Agent Flight Recorder",
-    line: "When a coding agent breaks a test, it shows you which edit did it.",
-    copy: "A local timeline of every tool call and file change an agent makes. On a failure it ranks the earlier edits and shows the likely culprit with its diff and the reasons. On PyPI, with a CLI, a local web view and MCP tools.",
-    stats: [["v1.1.1", "on PyPI"], ["0", "core dependencies"], ["5/5", "reference failures traced"]],
-    links: [
-      { label: "Code on GitHub", href: "https://github.com/ansarbuilds/agent-flight-recorder", primary: true },
-      { label: "pip install flightrecorder-ai", href: "https://pypi.org/project/flightrecorder-ai/" },
     ],
   },
 ];

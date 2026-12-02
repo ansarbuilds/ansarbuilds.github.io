@@ -14,14 +14,14 @@ import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { LISTED_PROJECTS, PROJECTS } from '../src/data/projects.js';
-import { HERO, MORE, NOW, SHIPPED } from '../src/data/site.js';
+import { HERO, NOW, SHIPPED } from '../src/data/site.js';
 import { DOT_ART } from './dot-matrix-files.mjs';
 import { firstSentences } from '../src/lib/sentences.js';
 
 const root = resolve(import.meta.dirname, '..');
 const TELEMETRY = JSON.parse(readFileSync(resolve(root, 'src/data/telemetry.json'), 'utf8'));
 // The home page's line and numbers for each project it tells, so a card says what the page says.
-const FLAGSHIPS = [NOW, ...SHIPPED, ...MORE].map((item) => ({ slug: item.slug, headline: item.line, stats: item.stats || [] }));
+const FLAGSHIPS = [NOW, ...SHIPPED].map((item) => ({ slug: item.slug, headline: item.line, stats: item.stats || [] }));
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // saywhen's card is a designed product shot; Hermione's share page and card
 // are maintained with its launch, outside this script.

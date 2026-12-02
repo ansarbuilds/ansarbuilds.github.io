@@ -10,7 +10,6 @@ const SECTION_ITEMS = [
   { label: "Who I am", go: "#about", group: "Sections" },
   { label: "Now · what I'm building", go: "#now", group: "Sections" },
   { label: "Shipped work", go: "#shipped", group: "Sections" },
-  { label: "More shipped work", go: "#more", group: "Sections" },
   { label: "How I work", go: "#how", group: "Sections" },
   { label: "Contact", go: "#contact", group: "Sections" },
   { label: "All work, in one list", go: "/work/", group: "Sections" },
@@ -22,7 +21,6 @@ const PROJECT_ITEMS = LISTED_PROJECTS.map((project) => ({ label: `${project.titl
 const LINK_ITEMS = [
   { label: "Haloscript on the App Store", href: "https://apps.apple.com/ca/app/haloscript/id6820670080", group: "Links" },
   { label: "saywhen on GitHub", href: "https://github.com/ansarbuilds/saywhen", group: "Links" },
-  { label: "Agent Flight Recorder on PyPI", href: "https://pypi.org/project/flightrecorder-ai/", group: "Links" },
   { label: "Sirius demo on Hugging Face", href: "https://huggingface.co/spaces/ansarbuilds/sirius-demo", group: "Links" },
   { label: "GitHub", href: PERSON.github, group: "Links" },
   { label: "LinkedIn", href: PERSON.linkedin, group: "Links" },

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { getProject } from "../data/projects";
-import { LISTED_SLUGS, MORE, NOW, SHIPPED, isPublicLink } from "../data/site";
+import { LISTED_SLUGS, NOW, SHIPPED, isPublicLink } from "../data/site";
 import { Button, Chips, Device, Reveal, Stats } from "./bits";
 
 /* The page for a listed project, at /work/<slug>/.
@@ -12,10 +12,9 @@ import { Button, Chips, Device, Reveal, Stats } from "./bits";
    the pictures from site.js. */
 
 const SHOTS = Object.fromEntries([...SHIPPED, { ...NOW, star: NOW.copy }].map((item) => [item.slug, item]));
-const MORE_BY_SLUG = Object.fromEntries(MORE.map((item) => [item.slug, item]));
 
 function storyFor(slug, project) {
-  return SHOTS[slug]?.star || (MORE_BY_SLUG[slug] ? [MORE_BY_SLUG[slug].copy] : project.story?.slice(0, 2) || []);
+  return SHOTS[slug]?.star || project.story?.slice(0, 2) || [];
 }
 
 function Gallery({ slug, project }) {
@@ -58,8 +57,8 @@ export default function CaseStudy({ slug }) {
   const stats = (project.stats || []).map((s) => [s.value, s.short || s.label]);
   const order = LISTED_SLUGS;
   const next = getProject(order[(order.indexOf(slug) + 1) % order.length]);
-  const tag = spot?.tag || MORE_BY_SLUG[slug]?.tag || project.kind;
-  const line = spot?.line || MORE_BY_SLUG[slug]?.line || project.hook;
+  const tag = spot?.tag || project.kind;
+  const line = spot?.line || project.hook;
 
   return (
     <article className="ab-cs" aria-labelledby="cs-title">

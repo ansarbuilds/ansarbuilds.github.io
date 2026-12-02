@@ -11,8 +11,7 @@ One page, in this order (`src/components/Home.jsx`, copy in `src/data/site.js`):
 3. **Who I am** (`#about`).
 4. **Now** (`#now`): Sirius, the app in progress, with its models' numbers and the live demo.
 5. **Shipped** (`#shipped`): Hermione, saywhen and Haloscript, each told as situation, task, action, result, with numbers, stack and a screenshot that tilts toward the pointer.
-6. **More shipped work** (`#more`): Agent Flight Recorder.
-7. **How I work** (`#how`) and **Contact** (`#contact`).
+6. **How I work** (`#how`) and **Contact** (`#contact`).
 
 Each project opens at `/work/<slug>/` (`CaseStudy.jsx`): the short version, numbers with their notes, screens, how it works, what I learned, the stack, then the long version.
 

@@ -12,7 +12,7 @@ test('the home page tells the story in order, with every section in it', async (
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeAttached();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Software that runs');
   const order = await page.evaluate(() => [...document.querySelectorAll('main section[id]')].map((s) => s.id));
-  expect(order).toEqual(['top', 'about', 'now', 'shipped', 'more', 'how', 'contact']);
+  expect(order).toEqual(['top', 'about', 'now', 'shipped', 'how', 'contact']);
   // The three spotlights, in the order they were asked for.
   const spots = await page.locator('.ab-spot').evaluateAll((nodes) => nodes.map((n) => n.id));
   expect(spots).toEqual(['shipped-hermione', 'shipped-saywhen', 'shipped-haloscript']);
@@ -178,7 +178,7 @@ test('the command palette lists every project, works by keyboard and gives focus
   const box = dialog.getByRole('combobox');
   await expect(box).toBeFocused();
   // Every listed project is there.
-  for (const name of ['Hermione', 'saywhen', 'Haloscript', 'Agent Flight Recorder', 'Sirius']) await expect(dialog.getByRole('option', { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  for (const name of ['Hermione', 'saywhen', 'Haloscript', 'Sirius']) await expect(dialog.getByRole('option', { name: new RegExp(`^${name}`) }).first()).toBeVisible();
   // The highlighted result is announced through aria-activedescendant.
   await page.keyboard.press('ArrowDown');
   const active = await box.getAttribute('aria-activedescendant');
@@ -194,8 +194,8 @@ test('the command palette lists every project, works by keyboard and gives focus
   // Typing filters, and Enter opens the highlighted project.
   await page.keyboard.press('Enter');
   await expect(box).toBeFocused();
-  await page.keyboard.type('flight');
-  await expect(dialog.getByRole('option').first()).toContainText('Flight Recorder');
+  await page.keyboard.type('saywhen');
+  await expect(dialog.getByRole('option').first()).toContainText('saywhen');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/work\/agent-flight-recorder\/$/);
+  await expect(page).toHaveURL(/\/work\/saywhen\/$/);
 });
