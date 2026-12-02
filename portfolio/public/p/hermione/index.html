@@ -293,7 +293,7 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
       <div><b>1 file</b><span>Every project, issue and page, in a folder on your Mac</span></div>
       <div><b>0</b><span>Accounts, trackers, or servers needed</span></div>
       <div><b>56</b><span>Tools the assistant can use, each answer one Undo</span></div>
-      <div><b>92.6%</b><span>Exact-match accuracy for the 2B on-device model</span></div>
+      <div><b>95.8%</b><span>Exact-match accuracy for the 2B on-device model</span></div>
     </div>
   </div>
 </section>
@@ -433,20 +433,20 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
     <div>
       <span class="eyebrow">Hermione AI · 2B</span>
       <h2>A small model, <em>trained for one job.</em></h2>
-      <p class="lead">Qwen3.5-2B, fine-tuned with QLoRA on 30,000 generated conversations about Hermione's own tools, then quantised to run on any Apple-silicon Mac. Scored on 500 requests it never saw.</p>
+      <p class="lead">Qwen3.5-2B, fine-tuned with QLoRA on 12,000 generated conversations about all 54 of Hermione's tools, then quantised to run on any Apple-silicon Mac. Scored on 240 requests it never saw.</p>
       <dl class="specs">
         <div><dt>Size</dt><dd>1.3 GB · Q4_K_M</dd></div>
         <div><dt>Runs on</dt><dd>llama.cpp, bundled</dd></div>
-        <div><dt>Right tools</dt><dd>97.2%</dd></div>
+        <div><dt>Right tools</dt><dd>100%</dd></div>
         <div><dt>Delivery</dt><dd>Ed25519-signed, SHA-256 checked</dd></div>
       </dl>
       <p style="margin-top:22px"><a href="https://huggingface.co/ansarbuilds/hermione-models" target="_blank" rel="noopener">Weights on Hugging Face</a> · <a href="/p/hermione/docs/models/">Model docs</a> · <a href="/p/hermione/docs/train-your-own/">Train your own</a></p>
     </div>
     <div class="card reveal" id="bars">
       <div class="bars">
-        <div class="bar-row"><header><span>Qwen3.5-2B, as it comes<small>Exact tool calls, 500 held-out requests</small></span><b>47.2%</b></header><div class="track"><i style="--w:47.2%"></i><span class="gate"></span></div></div>
-        <div class="bar-row"><header><span>Hermione AI 2B<small>The same model, fine-tuned</small></span><b>92.6%</b></header><div class="track"><i class="hot" style="--w:92.6%"></i><span class="gate"></span></div></div>
-        <div class="bar-row"><header><span>Hermione AI 2B + Web<small>Also decides when to search</small></span><b>91.2%</b></header><div class="track"><i class="hot" style="--w:91.2%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Qwen3.5-2B, as it comes<small>Exact tool calls, 240 held-out requests</small></span><b>42.5%</b></header><div class="track"><i style="--w:42.5%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Hermione AI 2B<small>The same model, fine-tuned</small></span><b>95.8%</b></header><div class="track"><i class="hot" style="--w:95.8%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Hermione AI 2B + Web<small>Also decides when to search</small></span><b>96.7%</b></header><div class="track"><i class="hot" style="--w:96.7%"></i><span class="gate"></span></div></div>
       </div>
       <div class="legend"><span>85% release gate: below it, a model isn't published</span></div>
     </div>
