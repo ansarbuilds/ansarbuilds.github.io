@@ -187,9 +187,8 @@ section[id] { scroll-margin-top: 80px; }
 .ledger .never { color: var(--mint); }
 
 /* plans */
-.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 50px; }
+.plans { display: grid; grid-template-columns: 1fr; max-width: 640px; gap: 18px; margin: 50px auto 0; }
 .plan { position: relative; padding: 34px; border-radius: 22px; border: 1px solid var(--line-2); background: var(--ink-2); }
-.plan.pro { background: linear-gradient(180deg, rgb(139 92 246 / .12), var(--ink-2) 60%); border-color: rgb(167 139 250 / .4); }
 .plan .price { margin-top: 16px; font: 400 3.2rem/1 var(--serif); }
 .plan .price small { font: 400 1rem var(--sans); color: var(--text-3); }
 .plan ul { list-style: none; margin: 24px 0 0; padding: 0; }
@@ -567,19 +566,8 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
           <li>Import, export, backups and your data folder</li>
         </ul>
       </div>
-      <div class="plan pro reveal">
-        <h3>Hermione Pro</h3>
-        <div class="price">CA$10 <small>a month · or CA$100 a year</small></div>
-        <ul>
-          <li><b>Hermione AI</b>: the trained model in one click, kept up to date</li>
-          <li><b>Hermione AI + Web</b>: looks things up; only search words leave</li>
-          <li><b>Sync</b> across Mac, iPad and iPhone, end-to-end encrypted (live; iPad &amp; iPhone apps 100% free)</li>
-          <li>Priority support</li>
-        </ul>
-        <p class="note">Checkout is opening soon. A licence is a signed key checked on your Mac: no account.</p>
-      </div>
     </div>
-    <p class="promise reveal"><b>Your data is never held hostage.</b> If Pro ends, every project, page and backup stays and keeps working.</p>
+    <p class="promise reveal"><b>Your data is never held hostage.</b> Every project, page and backup stays on your Mac and keeps working.</p>
   </div>
 </section>
 
