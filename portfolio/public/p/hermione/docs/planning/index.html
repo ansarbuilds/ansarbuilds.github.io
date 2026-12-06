@@ -30,8 +30,8 @@
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/" aria-current="page">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
-    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.3.0</span></a>
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/" aria-current="page">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../git/">Commits and pushes</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../sync/">Sync across Mac, iPad &amp; iPhone</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
+    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.4.3</span></a>
   </aside>
   <main id="content" class="content">
     <article>
@@ -42,7 +42,8 @@ on the board and it has moved in the backlog, the sprint, the roadmap and the
 reports.</p>
 <h2 id="board"><a class="anchor" href="#board" aria-label="Link to this section">#</a>Board</h2>
 <p><strong>G</strong> then <strong>B</strong>. The active sprint, one column per status in your
-<a href="../settings/#workflow">workflow</a>.</p>
+<a href="../settings/#workflow">workflow</a>. If no sprint is running, the same columns
+show every open issue, so the board still works without the ceremony.</p>
 <p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: The board"><img class="only-light" src="../assets/img/board-light.webp" alt="The board" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/board-dark.webp" alt="The board" loading="lazy" width="2000" height="1250"></button><figcaption>The board</figcaption></figure></p>
 <ul>
 <li><strong>Drag a card</strong> to another column or another place in its column. The toast
@@ -65,11 +66,16 @@ the Trash. Drag one selected card and the rest come with it.</p>
 <p>Right-click any card (or press <strong>Shift+F10</strong> on it) for its status, priority,
 assign to me, copy key, copy link, archive and Trash.</p>
 <p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: The right-click menu on a card"><img class="only-light" src="../assets/img/context-menu-light.webp" alt="The right-click menu on a card" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/context-menu-dark.webp" alt="The right-click menu on a card" loading="lazy" width="2000" height="1250"></button><figcaption>The right-click menu on a card</figcaption></figure></p>
-<h2 id="backlog"><a class="anchor" href="#backlog" aria-label="Link to this section">#</a>Backlog</h2>
-<p><strong>G</strong> then <strong>L</strong>. Everything not in a running sprint, ranked. Drag rows to
-change the order; the top is what you&#39;d do next. Drag issues into a planned
-sprint at the top of the page, or select several and pick a sprint.</p>
-<p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: The backlog"><img class="only-light" src="../assets/img/backlog-light.webp" alt="The backlog" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/backlog-dark.webp" alt="The backlog" loading="lazy" width="2000" height="1250"></button><figcaption>The backlog</figcaption></figure></p>
+<h3 id="backlog"><a class="anchor" href="#backlog" aria-label="Link to this section">#</a>Backlog</h3>
+<p>Under the board is the backlog: everything no sprint has claimed, ranked, with
+what you would do next first. Tick the issues you want and <strong>Move to</strong> puts
+them in the running sprint. Archived issues sit at the bottom, dimmed, and are
+not part of that move. Saved views you made on the old Backlog page are the
+chips above the list. Collapse the panel with the arrow beside its name;
+Hermione remembers. With no sprint running, those issues are the board itself
+and the panel keeps only the archived ones. Planning a sprint from scratch
+still happens on <a href="#sprints">Sprints</a>, where you can drag issues in and see the
+points add up.</p>
 <h2 id="sprints"><a class="anchor" href="#sprints" aria-label="Link to this section">#</a>Sprints</h2>
 <p><strong>G</strong> then <strong>S</strong>. Plan a sprint, start it, finish it.</p>
 <p><figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: Sprints with the burndown"><img class="only-light" src="../assets/img/sprints-light.webp" alt="Sprints with the burndown" loading="lazy" width="2000" height="1250"><img class="only-dark" src="../assets/img/sprints-dark.webp" alt="Sprints with the burndown" loading="lazy" width="2000" height="1250"></button><figcaption>Sprints with the burndown</figcaption></figure></p>
@@ -150,7 +156,7 @@ you&#39;ve finished; it stays searchable and can be restored.</p>
       <p class="edit"><a href="https://github.com/ansarbuilds/Hermione/blob/main/docs/guide/planning.md" target="_blank" rel="noopener">Edit this page on GitHub</a></p>
     </article>
   </main>
-  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#board">Board</a></li><li><a href="#backlog">Backlog</a></li><li><a href="#sprints">Sprints</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#releases">Releases</a></li><li><a href="#calendar">Calendar</a></li><li><a href="#workload">Workload</a></li><li><a href="#triage">Triage</a></li><li><a href="#several-projects">Several projects</a></li></ul></nav>
+  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#board">Board</a></li><li><a href="#sprints">Sprints</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#releases">Releases</a></li><li><a href="#calendar">Calendar</a></li><li><a href="#workload">Workload</a></li><li><a href="#triage">Triage</a></li><li><a href="#several-projects">Several projects</a></li></ul></nav>
 </div>
 <dialog class="search" aria-label="Search">
   <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>

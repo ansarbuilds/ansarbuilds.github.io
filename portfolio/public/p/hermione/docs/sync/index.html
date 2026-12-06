@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync across Mac, iPad &amp; iPhone · Hermione docs</title>
+<meta name="description" content="How end-to-end encrypted Automerge sync connects your Mac, iPad and iPhone over Wi-Fi and through a zero-knowledge relay — including a $0/month self-hosted setup.">
+<link rel="canonical" href="https://ansarbuilds.dev/p/hermione/docs/sync/">
+<meta property="og:title" content="Sync across Mac, iPad &amp; iPhone · Hermione docs">
+<meta property="og:description" content="How end-to-end encrypted Automerge sync connects your Mac, iPad and iPhone over Wi-Fi and through a zero-knowledge relay — including a $0/month self-hosted setup.">
+<meta property="og:image" content="https://ansarbuilds.dev/p/hermione/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.png">
+<script>try{const t=localStorage.getItem("hermione-docs-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../introduction/"><img src="../assets/icon.png" alt="" width="26" height="26">Hermione <span>Docs</span></a>
+  <button class="search-open" type="button" aria-label="Search the docs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+  <nav class="top-links" aria-label="Elsewhere">
+    <a href="../../">Product</a>
+    <a href="https://huggingface.co/ansarbuilds/hermione-models" target="_blank" rel="noopener">Models</a>
+    <a href="https://github.com/ansarbuilds/Hermione" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme" type="button" aria-label="Switch light or dark"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../git/">Commits and pushes</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../sync/" aria-current="page">Sync across Mac, iPad &amp; iPhone</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
+    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.4.3</span></a>
+  </aside>
+  <main id="content" class="content">
+    <article>
+      <p class="crumb">Under the hood</p>
+      <h1>Sync across Mac, iPad &amp; iPhone</h1>
+<p>Hermione keeps your workspace on each device first, then synchronises changes
+automatically across your <strong>Mac</strong>, <strong>iPad</strong>, and <strong>iPhone</strong> using
+<strong>Automerge CRDTs</strong> and <strong>end-to-end encryption</strong>.</p>
+<p>Two devices can both edit the same project while offline — on a plane, on
+cellular, or with the relay unreachable — and merge cleanly without overwriting
+each other when they reconnect.</p>
+<h2 id="how-sync-connects-your-devices"><a class="anchor" href="#how-sync-connects-your-devices" aria-label="Link to this section">#</a>How sync connects your devices</h2>
+<p>Devices use two paths:</p>
+<ol>
+<li><strong>Direct on the same Wi-Fi (LAN):</strong> devices on the same local network sync
+directly with each other with no internet needed.</li>
+<li><strong>Anywhere via a blind relay (<code>hermione-relay</code>):</strong> when a device is away
+from home (cellular or another network), it pushes and pulls <strong>sealed
+envelopes</strong> through a lightweight Rust + SQLite relay. The relay never has
+the encryption keys and cannot read your projects, issues, or pages.</li>
+</ol>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph Devices[&quot;Your devices (Keys stay in OS Keychain)&quot;]
+    MAC[&quot;Mac App&lt;br/&gt;Tauri 2 + Rust&lt;br/&gt;hermione-store + hermione-sync&quot;]
+    IPAD[&quot;iPad App&lt;br/&gt;Tauri 2 iOS + Swift Extensions&lt;br/&gt;Widgets · Share Sheet · App Intents&quot;]
+    IPHONE[&quot;iPhone App&lt;br/&gt;Tauri 2 iOS + Swift Extensions&lt;br/&gt;Widgets · Share Sheet · Quick Capture&quot;]
+  end
+
+  MAC &lt;--&gt;|&quot;Direct Wi-Fi LAN sync&lt;br/&gt;(works with no internet)&quot;| IPAD
+  MAC &lt;--&gt;|&quot;Direct Wi-Fi LAN sync&quot;| IPHONE
+
+  subgraph Relay[&quot;Blind Sync Relay ($0/mo self-hosted or VPS)&quot;]
+    CF[&quot;Cloudflare Named Tunnel&lt;br/&gt;HTTPS + WebSocket&lt;br/&gt;(e.g. sync.yourdomain.dev)&quot;]
+    HR[&quot;hermione-relay (Rust)&lt;br/&gt;127.0.0.1:8787 · launchd / Docker&quot;]
+    DB[(&quot;relay.sqlite3&lt;br/&gt;Sealed envelopes &amp; blobs only&quot;)]
+    CF &lt;--&gt; HR &lt;--&gt; DB
+  end
+
+  MAC &lt;--&gt;|&quot;Sealed Automerge deltas&lt;br/&gt;HTTPS + WSS&quot;| CF
+  IPAD &lt;--&gt;|&quot;Sealed Automerge deltas&lt;br/&gt;HTTPS + WSS&quot;| CF
+  IPHONE &lt;--&gt;|&quot;Sealed Automerge deltas&lt;br/&gt;HTTPS + WSS&quot;| CF</pre></figure>
+<h2 id="pairing--end-to-end-encryption-flow"><a class="anchor" href="#pairing--end-to-end-encryption-flow" aria-label="Link to this section">#</a>Pairing &amp; end-to-end encryption flow</h2>
+<p>Vault keys are generated on your first device and stored in the operating
+system&#39;s Keychain (<code>login.keychain-db</code> on macOS, Keychain Services on
+iOS/iPadOS) — never inside your data folder.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant Mac as Mac (Existing device)
+  participant Relay as Blind Relay (hermione-relay)
+  participant Phone as iPad / iPhone (New device)
+
+  Note over Mac: 1. Create vault &amp; store Ed25519 + X25519 + Vault keys in Keychain
+  Mac-&gt;&gt;Relay: POST /v1/vaults (signed with Mac device key)
+  Mac-&gt;&gt;Relay: POST /v1/vaults/{vault}/pairing (6-minute mailbox)
+  Mac--&gt;&gt;Phone: One-time pairing code (shown on screen)
+
+  Note over Phone: 2. Generate device keys in iOS Keychain
+  Phone-&gt;&gt;Relay: PUT /v1/pairing/{mailbox}/hello (sealed with pairing code)
+  Mac-&gt;&gt;Relay: GET /v1/pairing/{mailbox}/hello
+  Mac-&gt;&gt;Relay: POST /v1/vaults/{vault}/devices (authorize Phone)
+  Mac-&gt;&gt;Relay: PUT /v1/pairing/{mailbox}/welcome (vault keys sealed to Phone X25519)
+  Phone-&gt;&gt;Relay: GET /v1/pairing/{mailbox}/welcome
+
+  Note over Mac,Phone: 3. Ongoing E2EE CRDT sync
+  Phone-&gt;&gt;Phone: Edit issue → Automerge delta → encrypt &amp; sign envelope
+  Phone-&gt;&gt;Relay: POST /v1/vaults/{vault}/docs/{doc} (ciphertext only)
+  Relay--&gt;&gt;Mac: WebSocket push {&quot;cursor&quot;: n}
+  Mac-&gt;&gt;Relay: GET /v1/vaults/{vault}/docs/{doc}?after=prev
+  Mac-&gt;&gt;Mac: Verify signature → decrypt → Automerge merge → atomic save</pre></figure>
+<h2 id="what-the-relay-can-and-cannot-see"><a class="anchor" href="#what-the-relay-can-and-cannot-see" aria-label="Link to this section">#</a>What the relay can and cannot see</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Visible to the relay?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Project names, issues, descriptions, comments</td>
+<td><strong>No</strong></td>
+<td>Sealed on-device with the vault key before upload</td>
+</tr>
+<tr>
+<td>Wiki pages &amp; attachments</td>
+<td><strong>No</strong></td>
+<td>Split into encrypted chunks (up to 4 MiB) before upload</td>
+</tr>
+<tr>
+<td>Vault encryption keys</td>
+<td><strong>No</strong></td>
+<td>Stored only in macOS / iOS Keychain; transferred sealed via X25519</td>
+</tr>
+<tr>
+<td>Vault ID, device public keys, envelope size &amp; timestamp</td>
+<td>Yes (metadata only)</td>
+<td>Required to authenticate devices, enforce sequence numbers, and push WebSocket cursors</td>
+</tr>
+</tbody></table>
+</div><p>Even if someone copies <code>relay.sqlite3</code> off the server, they only get
+authenticated ciphertext envelopes. If you lose the relay completely, your
+devices still hold the full workspace and can upload to a fresh relay at any
+time.</p>
+<h2 id="hosting-options--cost-comparison"><a class="anchor" href="#hosting-options--cost-comparison" aria-label="Link to this section">#</a>Hosting options &amp; cost comparison</h2>
+<p><code>hermione-relay</code> is a single statically-linked Rust binary backed by one SQLite
+file (~5–15 MB RAM). You can host it for <strong>$0/month</strong> on your Mac or run it on
+any small cloud host:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Monthly cost</th>
+<th>Uptime</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mac + <code>launchd</code> + Cloudflare Named Tunnel</strong></td>
+<td><strong>$0 / mo</strong></td>
+<td>Whenever your Mac is awake</td>
+<td>Solo builders with a Mac + domain on Cloudflare</td>
+</tr>
+<tr>
+<td><strong>Docker + Caddy on a small VPS</strong></td>
+<td>~$4–6 / mo</td>
+<td>24/7</td>
+<td>Always-on sync even when your Mac is asleep</td>
+</tr>
+<tr>
+<td><strong>Railway / Fly.io / Render</strong></td>
+<td>~$5 / mo</td>
+<td>24/7</td>
+<td>Zero-maintenance container hosting with persistent volume</td>
+</tr>
+</tbody></table>
+</div><h2 id="run-your-own-0month-permanent-relay-on-macos"><a class="anchor" href="#run-your-own-0month-permanent-relay-on-macos" aria-label="Link to this section">#</a>Run your own $0/month permanent relay on macOS</h2>
+<p>If you own a domain on Cloudflare, you can run <code>hermione-relay</code> as a permanent
+macOS background service behind a <strong>Cloudflare Named Tunnel</strong> with a fixed
+hostname (never changes on reboot, unlike temporary <code>trycloudflare.com</code> quick
+tunnels):</p>
+<ol>
+<li><p><strong>Build the release relay binary:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">cargo build --release --manifest-path crates/hermione-relay/Cargo.toml</code></pre></div>
+</li>
+<li><p><strong>Create a Cloudflare Named Tunnel and route a subdomain:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">brew install cloudflared
+cloudflared tunnel login
+cloudflared tunnel create hermione-relay
+cloudflared tunnel route dns hermione-relay sync.yourdomain.dev</code></pre></div>
+</li>
+<li><p><strong>Write <code>~/.cloudflared/hermione-relay.yml</code>:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-yaml">tunnel: &lt;your-tunnel-uuid&gt;
+credentials-file: /Users/&lt;you&gt;/.cloudflared/&lt;your-tunnel-uuid&gt;.json
+ingress:
+  - hostname: sync.yourdomain.dev
+    service: http://127.0.0.1:8787
+  - service: http_status:404</code></pre></div>
+</li>
+<li><p><strong>Keep both running automatically with <code>launchd</code>:</strong>
+Create two LaunchAgents in <code>~/Library/LaunchAgents/</code> (<code>RunAtLoad: true</code>,
+<code>KeepAlive: true</code>) — one running <code>hermione-relay</code> bound to <code>127.0.0.1:8787</code>
+with <code>HERMIONE_RELAY_DB</code> pointed at
+<code>~/Library/Application Support/com.ansarbuilds.hermione/relay.sqlite3</code>, and
+one running <code>cloudflared tunnel --config ~/.cloudflared/hermione-relay.yml run</code>.</p>
+</li>
+<li><p><strong>Verify &amp; connect in Hermione:</strong></p>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">curl -sS https://sync.yourdomain.dev/health
+# ok</code></pre></div>
+<p>Then open <strong>Settings → Sync</strong> on your Mac, enter <code>https://sync.yourdomain.dev</code>,
+click <strong>Turn on sync</strong> → <strong>+ Add a device</strong>, and enter the pairing code on
+your iPad and iPhone.</p>
+</li>
+</ol>
+<p>For Docker, Caddy, environment variables, and the full HTTP/WebSocket relay API,
+see <a href="https://github.com/ansarbuilds/Hermione/blob/main/docs/relay.md" target="_blank" rel="noopener"><code>docs/relay.md</code></a>.</p>
+<h2 id="troubleshooting"><a class="anchor" href="#troubleshooting" aria-label="Link to this section">#</a>Troubleshooting</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Status shows <strong>Offline</strong> after a restart</td>
+<td>Using a temporary <code>trycloudflare.com</code> URL that expired</td>
+<td>Turn sync off on each device, switch to a permanent Named Tunnel or VPS URL, and re-pair</td>
+</tr>
+<tr>
+<td><em>&quot;Couldn&#39;t remove from the keychain: An invalid record was encountered&quot;</em> on macOS</td>
+<td>Stale ACL record in <code>login.keychain-db</code> after an app re-sign</td>
+<td>Clear the stale entry with <code>security delete-generic-password -s &quot;com.ansarbuilds.hermione.sync&quot;</code>, then click <strong>Turn sync off on this device...</strong> again</td>
+</tr>
+<tr>
+<td>New device doesn&#39;t see updates immediately</td>
+<td>Relay WebSocket reconnecting after sleep</td>
+<td>Tap <strong>Sync now</strong> in <strong>Settings → Sync</strong> to trigger an immediate pull/push</td>
+</tr>
+</tbody></table>
+</div>
+      <footer class="pager">
+        <a class="prev" href="../architecture/"><span>Previous</span>Architecture</a>
+        <a class="next" href="../privacy-and-security/"><span>Next</span>Privacy and security</a>
+      </footer>
+      <p class="edit"><a href="https://github.com/ansarbuilds/Hermione/blob/main/docs/guide/sync.md" target="_blank" rel="noopener">Edit this page on GitHub</a></p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#how-sync-connects-your-devices">How sync connects your devices</a></li><li><a href="#pairing--end-to-end-encryption-flow">Pairing &amp;amp; end-to-end encryption flow</a></li><li><a href="#what-the-relay-can-and-cannot-see">What the relay can and cannot see</a></li><li><a href="#hosting-options--cost-comparison">Hosting options &amp;amp; cost comparison</a></li><li><a href="#run-your-own-0month-permanent-relay-on-macos">Run your own $0/month permanent relay on macOS</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
+</div>
+<dialog class="search" aria-label="Search">
+  <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
+  <ul class="results" role="listbox"></ul>
+</dialog>
+<dialog class="lightbox" aria-label="Screenshot"><img alt=""></dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

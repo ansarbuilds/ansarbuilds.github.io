@@ -261,7 +261,7 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
   <div class="wrap" style="position:relative">
     <img class="icon" src="/p/hermione/icon.png" alt="" width="84" height="84">
     <span class="eyebrow">Version 0.4.0 · for macOS</span>
-    <h1>Your work, <em>on your Mac.</em></h1>
+    <h1>Your work, <em>on Mac, iPad &amp; iPhone.</em></h1>
     <p class="lead">Hermione is a project tracker and wiki in one app: boards, sprints, roadmaps and pages, kept in a single file you own. Press <kbd>⌘</kbd><kbd>J</kbd> and say what you want; it runs offline.</p>
     <div class="hero-cta">
       <a class="btn primary" href="#download"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>Download for Mac <small>20 MB</small></a>
@@ -444,9 +444,11 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
     </div>
     <div class="card reveal" id="bars">
       <div class="bars">
-        <div class="bar-row"><header><span>Qwen3.5-2B, as it comes<small>Exact tool calls, 240 held-out requests</small></span><b>42.5%</b></header><div class="track"><i style="--w:42.5%"></i><span class="gate"></span></div></div>
-        <div class="bar-row"><header><span>Hermione AI 2B<small>The same model, fine-tuned</small></span><b>95.8%</b></header><div class="track"><i class="hot" style="--w:95.8%"></i><span class="gate"></span></div></div>
-        <div class="bar-row"><header><span>Hermione AI 2B + Web<small>Also decides when to search</small></span><b>96.7%</b></header><div class="track"><i class="hot" style="--w:96.7%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Qwen3.5-2B, as it comes<small>Untrained baseline · 54 workspace tools</small></span><b>42.5%</b></header><div class="track"><i style="--w:42.5%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Qwen3.5-2B + Web, as it comes<small>Untrained baseline · 56 tools</small></span><b>52.1%</b></header><div class="track"><i style="--w:52.1%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Qwen3-4B (QLoRA)<small>Held back automatically · chat-template mismatch</small></span><b>74.8%</b></header><div class="track"><i style="--w:74.8%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Hermione AI 2B v2<small>Fine-tuned · 100% right tools · 1.32 GB · Shipped</small></span><b>95.8%</b></header><div class="track"><i class="hot" style="--w:95.8%"></i><span class="gate"></span></div></div>
+        <div class="bar-row"><header><span>Hermione AI 2B + Web v2<small>Fine-tuned · 56 tools · 1.32 GB · Shipped</small></span><b>96.7%</b></header><div class="track"><i class="hot" style="--w:96.7%"></i><span class="gate"></span></div></div>
       </div>
       <div class="legend"><span>85% release gate: below it, a model isn't published</span></div>
     </div>
@@ -474,9 +476,9 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
 
         <rect class="grp" x="690" y="20" width="300" height="340" rx="16"/>
         <text class="lab" x="710" y="48">TAURI 2 SHELL · RUST</text>
-        <rect class="box" x="710" y="66" width="260" height="70" rx="12"/><text x="728" y="96">hermione-store</text><text class="sub" x="728" y="118">Atomic writes, 14 daily backups</text>
-        <rect class="hot" x="710" y="156" width="260" height="70" rx="12"/><text x="728" y="186">llama-server · 127.0.0.1</text><text class="sub" x="728" y="208">Hermione AI, signed + verified</text>
-        <rect class="box" x="710" y="246" width="260" height="90" rx="12"/><text x="728" y="276">macOS</text><text class="sub" x="728" y="298">Spotlight, notifications,</text><text class="sub" x="728" y="316">quick capture, menus</text>
+        <rect class="box" x="710" y="66" width="260" height="70" rx="12"/><text x="728" y="96">hermione-store + sync</text><text class="sub" x="728" y="118">Atomic writes · Automerge E2EE</text>
+        <rect class="hot" x="710" y="156" width="260" height="70" rx="12"/><text x="728" y="186">llama-server · 127.0.0.1</text><text class="sub" x="728" y="208">Hermione AI + MCP socket</text>
+        <rect class="box" x="710" y="246" width="260" height="90" rx="12"/><text x="728" y="276">macOS, iPadOS &amp; iOS</text><text class="sub" x="728" y="298">Spotlight, Quick Capture, Share</text><text class="sub" x="728" y="316">Sheet, Widgets, App Intents</text>
 
         <path class="ln" d="M290 101 H370"/><circle class="dot" cx="370" cy="101" r="3.5"/>
         <path class="ln" d="M290 208 H330 V231 H370"/><circle class="dot" cx="370" cy="231" r="3.5"/>
@@ -489,6 +491,46 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
       </svg>
     </div>
     <p style="margin-top:22px"><a href="/p/hermione/docs/architecture/">Read the architecture →</a></p>
+  </div>
+</section>
+
+<section id="sync" style="padding-top:0">
+  <div class="wrap center">
+    <span class="eyebrow">Cross-device E2EE sync</span>
+    <h2>Mac, iPad &amp; iPhone, <em>in step for $0/mo.</em></h2>
+    <p class="lead">Automerge CRDTs merge offline edits without conflicts. Devices sync directly on the same Wi-Fi, or through a blind Rust + SQLite relay behind a Cloudflare Named Tunnel — your vault keys never leave the OS Keychain.</p>
+    <div class="arch reveal">
+      <svg viewBox="0 0 1000 320" role="img" aria-label="Sync architecture: Mac, iPad and iPhone sync directly over Wi-Fi LAN or exchange end-to-end encrypted Automerge envelopes through a Cloudflare Named Tunnel and hermione-relay backed by SQLite.">
+        <rect class="grp" x="10" y="20" width="330" height="280" rx="16"/>
+        <text class="lab" x="30" y="48">YOUR DEVICES · KEYS IN OS KEYCHAIN</text>
+        <rect class="hot" x="30" y="66" width="290" height="62" rx="12"/><text x="48" y="94">Mac App · Tauri 2</text><text class="sub" x="48" y="114">hermione-store + hermione-sync + AI</text>
+        <rect class="box" x="30" y="142" width="290" height="62" rx="12"/><text x="48" y="170">iPad App · Tauri 2 iOS + Swift</text><text class="sub" x="48" y="190">Touch board, Widgets, Share Sheet</text>
+        <rect class="box" x="30" y="218" width="290" height="62" rx="12"/><text x="48" y="246">iPhone App · Tauri 2 iOS + Swift</text><text class="sub" x="48" y="266">Quick Capture, Shortcuts, Swipe</text>
+
+        <rect class="grp" x="390" y="20" width="250" height="280" rx="16"/>
+        <text class="lab" x="410" y="48">TRANSPORT · E2EE</text>
+        <rect class="box" x="410" y="66" width="210" height="90" rx="12"/><text x="428" y="96">Direct Wi-Fi LAN</text><text class="sub" x="428" y="118">Device-to-device on same</text><text class="sub" x="428" y="136">network, no internet needed</text>
+        <rect class="hot" x="410" y="174" width="210" height="106" rx="12"/><text x="428" y="204">Cloudflare Tunnel</text><text class="sub" x="428" y="226">Permanent HTTPS + WSS</text><text class="sub" x="428" y="244">Sealed Automerge deltas</text><text class="sub" x="428" y="262">$0 / month</text>
+
+        <rect class="grp" x="690" y="20" width="300" height="280" rx="16"/>
+        <text class="lab" x="710" y="48">BLIND RELAY · RUST + SQLITE</text>
+        <rect class="box" x="710" y="66" width="260" height="90" rx="12"/><text x="728" y="96">hermione-relay</text><text class="sub" x="728" y="118">launchd on Mac or Docker</text><text class="sub" x="728" y="136">Ed25519 challenge-response</text>
+        <rect class="box" x="710" y="174" width="260" height="106" rx="12"/><text x="728" y="204">relay.sqlite3</text><text class="sub" x="728" y="226">Ciphertext envelopes &amp; chunks</text><text class="sub" x="728" y="244">Zero knowledge of vault keys</text><text class="sub" x="728" y="262">or project contents</text>
+
+        <path class="ln" d="M320 97 H410"/><circle class="dot" cx="410" cy="97" r="3.5"/>
+        <path class="ln" d="M320 173 H365 V225 H410"/><circle class="dot" cx="410" cy="225" r="3.5"/>
+        <path class="ln" d="M320 249 H410"/><circle class="dot" cx="410" cy="249" r="3.5"/>
+        <path class="ln" d="M620 225 H655 V111 H710"/><circle class="dot" cx="710" cy="111" r="3.5"/>
+        <path class="ln" d="M840 156 V174"/><circle class="dot" cx="840" cy="174" r="3.5"/>
+      </svg>
+    </div>
+    <div class="ledger reveal" style="text-align:left;margin-top:26px">
+      <div><span>Relay hosting option</span><span>Cost</span><span>Best for</span></div>
+      <div><b>Mac + launchd + Cloudflare Named Tunnel</b><span class="never">$0 / month</span><span>Solo builders with a Mac + Cloudflare domain (fixed hostname, auto-starts on login)</span></div>
+      <div><b>Docker + Caddy on a small VPS</b><span>~$4–6 / month</span><span>24/7 sync even when your Mac is asleep</span></div>
+      <div><b>Railway / Fly.io container</b><span>~$5 / month</span><span>Managed container with a persistent SQLite volume</span></div>
+    </div>
+    <p style="margin-top:22px"><a href="/p/hermione/docs/sync/">Read the sync &amp; pairing guide →</a></p>
   </div>
 </section>
 
@@ -531,7 +573,7 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
         <ul>
           <li><b>Hermione AI</b>: the trained model in one click, kept up to date</li>
           <li><b>Hermione AI + Web</b>: looks things up; only search words leave</li>
-          <li><b>Sync</b> across Mac, iPad and iPhone, end-to-end encrypted (coming)</li>
+          <li><b>Sync</b> across Mac, iPad and iPhone, end-to-end encrypted (live; iPad &amp; iPhone apps 100% free)</li>
           <li>Priority support</li>
         </ul>
         <p class="note">Checkout is opening soon. A licence is a signed key checked on your Mac: no account.</p>
@@ -545,14 +587,14 @@ footer.site a { text-decoration: none; } footer.site a:hover { color: var(--text
   <div class="wrap center">
     <span class="eyebrow">The docs</span>
     <h2>Every corner, <em>explained.</em></h2>
-    <p class="lead">Eighteen pages with screenshots of every view, the assistant's tools, the model, and how to train your own.</p>
+    <p class="lead">Twenty-one pages with screenshots of every view, the sync architecture, the assistant's 56 tools, the models, and how to train your own.</p>
     <div class="docs-grid" style="text-align:left">
       <a class="doc reveal" href="/p/hermione/docs/install/"><small>Start</small><h3>Install</h3><p>Download, open, and your first project in two minutes.</p></a>
+      <a class="doc reveal" href="/p/hermione/docs/sync/"><small>Sync</small><h3>Mac, iPad &amp; iPhone</h3><p>Automerge CRDTs, E2EE pairing, and $0/mo Cloudflare Tunnel relay.</p></a>
       <a class="doc reveal" href="/p/hermione/docs/planning/"><small>Use</small><h3>Planning</h3><p>Board, backlog, sprints, triage, roadmap and releases.</p></a>
-      <a class="doc reveal" href="/p/hermione/docs/pages/"><small>Use</small><h3>Pages</h3><p>The wiki: Visual editing, diagrams, templates, backlinks.</p></a>
       <a class="doc reveal" href="/p/hermione/docs/assistant/"><small>AI</small><h3>The assistant</h3><p>All 56 tools, plans, undo, and how a request is handled.</p></a>
-      <a class="doc reveal" href="/p/hermione/docs/train-your-own/"><small>AI</small><h3>Train your own</h3><p>Generate data, fine-tune, evaluate, export to GGUF.</p></a>
-      <a class="doc reveal" href="/p/hermione/docs/architecture/"><small>Build</small><h3>Architecture</h3><p>React, the shared core, Tauri, the store and the runtime.</p></a>
+      <a class="doc reveal" href="/p/hermione/docs/models/"><small>AI</small><h3>Models &amp; evals</h3><p>Qwen3.5-2B QLoRA, 95.8%–96.7% benchmarks, and verification.</p></a>
+      <a class="doc reveal" href="/p/hermione/docs/architecture/"><small>Build</small><h3>Architecture</h3><p>React, shared core, Tauri 2, Swift extensions, and the runtime.</p></a>
     </div>
   </div>
 </section>

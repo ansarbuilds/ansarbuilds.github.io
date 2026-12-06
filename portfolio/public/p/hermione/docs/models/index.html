@@ -30,8 +30,8 @@
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../models/" aria-current="page">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
-    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.3.0</span></a>
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../git/">Commits and pushes</a></li><li><a href="../models/" aria-current="page">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../sync/">Sync across Mac, iPad &amp; iPhone</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
+    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.4.3</span></a>
   </aside>
   <main id="content" class="content">
     <article>
@@ -91,7 +91,104 @@ Apple silicon GPU. Nothing you type goes anywhere.</p>
 </tbody></table>
 </div><p>Both are on Hugging Face at
 <a href="https://huggingface.co/ansarbuilds/hermione-models" target="_blank" rel="noopener">ansarbuilds/hermione-models</a>.</p>
-<h2 id="how-good-is-it"><a class="anchor" href="#how-good-is-it" aria-label="Link to this section">#</a>How good is it?</h2>
+<h2 id="how-a-request-is-routed"><a class="anchor" href="#how-a-request-is-routed" aria-label="Link to this section">#</a>How a request is routed</h2>
+<p>Every prompt you type in <strong>⌘J</strong> (or send from an external AI app via MCP) goes
+through the same safety and validation pipeline:</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  U[&quot;You press ⌘J&lt;br/&gt;(or external MCP client)&quot;] --&gt; P{&quot;Built-in engine&lt;br/&gt;(&lt;5 ms, offline)&quot;}
+  P --&gt;|&quot;Matched&quot;| EX[&quot;Tool Executor&lt;br/&gt;Plan if &gt;5 · Max 25 · 1-click Undo&quot;]
+  P --&gt;|&quot;Looser / multi-step&quot;| M{&quot;Model backend&quot;}
+  M --&gt;|&quot;Offline (54 tools)&quot;| M1[&quot;Hermione AI 2B v2&lt;br/&gt;1.32 GB · 95.8% exact&quot;]
+  M --&gt;|&quot;Web enabled (56 tools)&quot;| M2[&quot;Hermione AI 2B + Web v2&lt;br/&gt;1.32 GB · 96.7% exact&quot;]
+  M --&gt;|&quot;Free BYO&quot;| M3[&quot;Your Ollama / LM Studio&lt;br/&gt;or llama-server&quot;]
+  M1 &amp; M2 &amp; M3 --&gt; EX
+  EX --&gt; R[&quot;packages/core&lt;br/&gt;Workflow rules &amp; permissions&quot;] --&gt; S[&quot;hermione-store + hermione-sync&quot;]</pre></figure>
+<h2 id="model-benchmarks-v2-vs-base-vs-4b"><a class="anchor" href="#model-benchmarks-v2-vs-base-vs-4b" aria-label="Link to this section">#</a>Model benchmarks (v2 vs base vs 4B)</h2>
+<p>Every candidate model must clear an <strong>85% exact-match release gate</strong> on 240
+unseen requests before it can be signed and published.</p>
+<p><figure class="chart"><img src="../assets/img/model-benchmarks-v2.svg" alt="Hermione AI v2 model benchmarks against the 85% release gate" loading="lazy"><figcaption>Hermione AI v2 model benchmarks against the 85% release gate</figcaption></figure></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Tools</th>
+<th>Exact match (240 unseen)</th>
+<th>Right tool</th>
+<th>Size (Q4_K_M)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Hermione AI 2B + Web v2</strong></td>
+<td>56 (54 workspace + 2 web)</td>
+<td><strong>96.7%</strong></td>
+<td>99.2%</td>
+<td>1.32 GB</td>
+<td><strong>Shipped</strong></td>
+</tr>
+<tr>
+<td><strong>Hermione AI 2B v2</strong></td>
+<td>54 workspace</td>
+<td><strong>95.8%</strong></td>
+<td><strong>100%</strong></td>
+<td>1.32 GB</td>
+<td><strong>Shipped</strong></td>
+</tr>
+<tr>
+<td>Qwen3-4B (QLoRA)</td>
+<td>54 workspace</td>
+<td>74.8%</td>
+<td>—</td>
+<td>~2.5 GB</td>
+<td>Held back (&lt;85% gate: template mismatch)</td>
+</tr>
+<tr>
+<td>Qwen3.5-2B + Web (untrained base)</td>
+<td>56</td>
+<td>52.1%</td>
+<td>—</td>
+<td>1.32 GB</td>
+<td>Baseline</td>
+</tr>
+<tr>
+<td>Qwen3.5-2B (untrained base)</td>
+<td>54</td>
+<td>42.5%</td>
+<td>—</td>
+<td>1.32 GB</td>
+<td>Baseline</td>
+</tr>
+</tbody></table>
+</div><h3 id="training--verification-pipeline"><a class="anchor" href="#training--verification-pipeline" aria-label="Link to this section">#</a>Training &amp; verification pipeline</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dataset</strong></td>
+<td>30,000 generated conversations per variant (28,800 train / 600 val / 600 test) from <code>packages/core/src/assistant/tools.ts</code></td>
+</tr>
+<tr>
+<td><strong>Fine-tuning</strong></td>
+<td>Unsloth 4-bit QLoRA (<code>r=32</code>, ~0.98% trainable parameters) with response-only loss masking on Runpod A40 / L40S GPUs</td>
+</tr>
+<tr>
+<td><strong>Export</strong></td>
+<td>Merge LoRA → FP16 → GGUF → <code>Q4_K_M</code> quantization via CUDA-built <code>llama.cpp</code></td>
+</tr>
+<tr>
+<td><strong>Release gate</strong></td>
+<td>Deterministic eval (<code>temperature=0</code>); must clear 85% exact match</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>Hosted on Hugging Face; <code>models.json</code> signed offline with Ed25519; every download SHA-256 verified</td>
+</tr>
+</tbody></table>
+</div><h2 id="how-good-is-it"><a class="anchor" href="#how-good-is-it" aria-label="Link to this section">#</a>How good is it?</h2>
 <p><em>The breakdown below is from the first Hermione AI 2B (19 workspace tools,
 92.6% exact). Version 2 was trained on every tool and scores 95.8% exact and
 100% right tool on 240 unseen requests, against 42.5% for the untrained model.</em></p>
@@ -129,15 +226,16 @@ it.</p>
 <p>The files are Apache-2.0. You can run them in any llama.cpp-based app (Ollama,
 LM Studio) and point Hermione at it under <strong>Settings → Assistant → Your model</strong>,
 which is free:</p>
-<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">llama-server -m hermione-2b-Q4_K_M.gguf --jinja -c 8192 --port 8080</code></pre></div>
+<div class="code"><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code class="lang-bash">llama-server -m hermione-2b-v2-Q4_K_M.gguf --jinja -c 8192 --port 8080</code></pre></div>
 <p>Then the address <code>http://127.0.0.1:8080</code>, <strong>Test connection</strong>, <strong>Save</strong>.</p>
 <h2 id="what-the-model-sees"><a class="anchor" href="#what-the-model-sees" aria-label="Link to this section">#</a>What the model sees</h2>
 <p>For each request: the instructions (<code>packages/core/src/assistant/prompt.ts</code>), the
 tool list, and a plain-text description of the project built by <code>contextFor</code> in
-<code>packages/core/src/assistant/execute.ts</code>: today&#39;s date, who you are, the issue
-on screen, the statuses, people and sprints, and one line per issue (up to 150)
-with its key, summary, status, priority, assignee, points and type. Then the last
-eight turns of the conversation and your sentence. It never leaves your Mac. It answers with tool calls, which Hermione checks against the
+<code>packages/core/src/assistant/execute.ts</code>: today&#39;s date and weekday, who you are,
+the issue or page on screen, the statuses, people, sprints, labels, releases and
+goals, and one line per issue (up to 250) with its key, summary, status, priority,
+assignee, points, due date, labels, parent and type. Then the last eight turns of
+the conversation and your sentence. It never leaves your Mac. It answers with tool calls, which Hermione checks against the
 workflow&#39;s rules and the limits before anything changes.</p>
 <h2 id="the-4b-model-that-wasn39t-released"><a class="anchor" href="#the-4b-model-that-wasn39t-released" aria-label="Link to this section">#</a>The 4B model that wasn&#39;t released</h2>
 <p>A 4B model (from Qwen3-4B-Instruct-2507) was trained the same way and scored
@@ -154,13 +252,13 @@ round-trip), so the next step is fixing how it&#39;s served, not more training.<
 </ul>
 
       <footer class="pager">
-        <a class="prev" href="../ai-apps/"><span>Previous</span>Use Hermione from AI apps</a>
+        <a class="prev" href="../git/"><span>Previous</span>Commits and pushes</a>
         <a class="next" href="../train-your-own/"><span>Next</span>Train your own</a>
       </footer>
       <p class="edit"><a href="https://github.com/ansarbuilds/Hermione/blob/main/docs/guide/models.md" target="_blank" rel="noopener">Edit this page on GitHub</a></p>
     </article>
   </main>
-  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#how-good-is-it">How good is it?</a></li><li><a href="#getting-it">Getting it</a></li><li><a href="#using-your-own-copy">Using your own copy</a></li><li><a href="#what-the-model-sees">What the model sees</a></li><li><a href="#the-4b-model-that-wasn39t-released">The 4B model that wasn&amp;#39;t released</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#how-a-request-is-routed">How a request is routed</a></li><li><a href="#model-benchmarks-v2-vs-base-vs-4b">Model benchmarks (v2 vs base vs 4B)</a></li><li><a href="#how-good-is-it">How good is it?</a></li><li><a href="#getting-it">Getting it</a></li><li><a href="#using-your-own-copy">Using your own copy</a></li><li><a href="#what-the-model-sees">What the model sees</a></li><li><a href="#the-4b-model-that-wasn39t-released">The 4B model that wasn&amp;#39;t released</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
 <dialog class="search" aria-label="Search">
   <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>

@@ -30,41 +30,48 @@
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/" aria-current="page">Architecture</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
-    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.3.0</span></a>
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><div class="nav-group"><p>Get started</p><ul><li><a href="../introduction/">Introduction</a></li><li><a href="../install/">Install</a></li></ul></div><div class="nav-group"><p>Using Hermione</p><ul><li><a href="../planning/">Planning</a></li><li><a href="../issues/">Issues</a></li><li><a href="../pages/">Pages</a></li><li><a href="../getting-around/">Getting around</a></li><li><a href="../keyboard/">Keyboard</a></li><li><a href="../reports-and-goals/">Reports and goals</a></li><li><a href="../settings/">Settings</a></li><li><a href="../your-data/">Your data</a></li></ul></div><div class="nav-group"><p>The assistant</p><ul><li><a href="../assistant/">The assistant</a></li><li><a href="../ai-apps/">Use Hermione from AI apps</a></li><li><a href="../git/">Commits and pushes</a></li><li><a href="../models/">Hermione AI models</a></li><li><a href="../train-your-own/">Train your own</a></li></ul></div><div class="nav-group"><p>Under the hood</p><ul><li><a href="../architecture/" aria-current="page">Architecture</a></li><li><a href="../sync/">Sync across Mac, iPad &amp; iPhone</a></li><li><a href="../privacy-and-security/">Privacy and security</a></li></ul></div><div class="nav-group"><p>More</p><ul><li><a href="../pro/">Hermione Pro</a></li><li><a href="../faq/">FAQ and troubleshooting</a></li><li><a href="../changelog/">Changelog</a></li></ul></div>
+    <a class="sidebar-cta" href="../../#download">Download for Mac <span>v0.4.3</span></a>
   </aside>
   <main id="content" class="content">
     <article>
       <p class="crumb">Under the hood</p>
       <h1>Architecture</h1>
-<p>Hermione is one TypeScript and Rust monorepo: about 32,000 lines of TypeScript
-and 18,000 of Rust. The interface is React, the rules live in a shared
-TypeScript core, and the Mac app is a Tauri 2 shell in Rust that stores the data,
-runs the model and talks to macOS.</p>
+<p>Hermione is one TypeScript, Rust, and Swift monorepo serving <strong>macOS</strong>, <strong>iPadOS</strong>, and <strong>iOS</strong>. The interface is React, every workspace rule lives in a shared TypeScript core, and the native shell is Tauri 2 in Rust — handling atomic storage, Automerge E2EE sync, on-device LLM inference, MCP tool serving, and native Apple platform integrations.</p>
 <figure class="diagram"><pre class="mermaid">flowchart TB
-  subgraph Window[&quot;The window (React + Vite, apps/app)&quot;]
-    UI[Views: board, issues, pages, reports, settings]
-    AS[Assistant panel, ⌘J]
+  subgraph Clients[&quot;Clients (Mac, iPad &amp; iPhone)&quot;]
+    UI[&quot;React + Vite UI (apps/app)&lt;br/&gt;Board · Backlog · Sprints · Roadmap · Wiki · Reports&quot;]
+    AS[&quot;Assistant Panel (⌘J)&quot;]
+    IOS[&quot;Native Swift Extensions (iPad &amp; iPhone)&lt;br/&gt;Share Sheet · Widgets · App Intents · App Group&quot;]
   end
-  subgraph Core[&quot;packages/core (TypeScript)&quot;]
-    R[Workspace rules: every change, validated]
-    EN[Built-in engine: sentence to tool calls]
-    EX[Tool executor, plans, undo]
+
+  subgraph Core[&quot;packages/core (Shared TypeScript)&quot;]
+    R[&quot;Workspace Rules&lt;br/&gt;Validate · Apply · History · Automations · Undo&quot;]
+    EN[&quot;Built-in Engine&lt;br/&gt;Offline instant parser (&lt;5 ms)&quot;]
+    EX[&quot;Tool Executor &amp; Plans&lt;br/&gt;56 tools · Plan &gt;5 · Max 25 · 1-click Undo&quot;]
   end
-  subgraph Shell[&quot;Tauri 2 shell (Rust, apps/desktop)&quot;]
-    ST[hermione-store: atomic file writes, daily backups]
-    MD[Model manager: download, verify, run llama-server]
-    NET[Web fetch with address checks]
-    SP[Spotlight, notifications, quick capture]
+
+  subgraph Shell[&quot;Tauri 2 Shell (Rust, apps/desktop)&quot;]
+    ST[&quot;hermione-store&lt;br/&gt;Atomic writes · 14 daily backups · Lock&quot;]
+    SY[&quot;hermione-sync&lt;br/&gt;Automerge CRDTs · E2EE · OS Keychain&quot;]
+    MD[&quot;Model Manager (macOS)&lt;br/&gt;Ed25519 + SHA-256 · llama-server&quot;]
+    MCP[&quot;Local MCP Socket (macOS)&lt;br/&gt;Claude Code · Antigravity · Cursor&quot;]
+    OS[&quot;Platform Bridges&lt;br/&gt;Spotlight · Notifications · Quick Capture&quot;]
   end
-  LL[llama-server on 127.0.0.1] --&gt; G[(Hermione AI GGUF)]
+
+  LL[&quot;llama-server (127.0.0.1)&quot;] --&gt; G[(&quot;Hermione AI 2B GGUF&lt;br/&gt;1.32 GB · Q4_K_M&quot;)]
+  RL[&quot;hermione-relay (Rust + SQLite)&lt;br/&gt;Blind E2EE Relay · LAN or Cloudflare Tunnel&quot;]
+
   UI --&gt; R
+  IOS --&gt; SY
   AS --&gt; EN --&gt; EX --&gt; R
-  AS --&gt;|not understood| LL
+  AS -. &quot;not understood&quot; .-&gt; LL
+  MCP --&gt; EX
   R --&gt; ST
+  R --&gt; SY
+  SY &lt;--&gt;|&quot;Sealed envelopes (HTTPS/WSS)&quot;| RL
   MD --&gt; LL
-  AS -.web answers.-&gt; NET
-  UI --&gt; SP</pre></figure>
+  UI --&gt; OS</pre></figure>
 <h2 id="the-parts"><a class="anchor" href="#the-parts" aria-label="Link to this section">#</a>The parts</h2>
 <div class="table"><table>
 <thead>
@@ -87,7 +94,12 @@ runs the model and talks to macOS.</p>
 <tr>
 <td><code>apps/desktop</code></td>
 <td>Rust, Tauri 2</td>
-<td>The Mac (and Windows) shell: menus, windows, global shortcut, notifications, Spotlight, the model runtime</td>
+<td>The Mac, iPad, iPhone (and Windows) shell: menus, Spotlight, quick capture, model runtime, MCP socket, sync engine</td>
+</tr>
+<tr>
+<td><code>apps/desktop/ios</code></td>
+<td>Swift, Objective-C</td>
+<td>Native iPadOS &amp; iOS extensions: Share Sheet (<code>ShareExtension</code>), Home/Lock Screen Widgets (<code>HermioneWidgets</code>), Siri/Shortcuts (<code>AppIntents</code>), and App Group bridge</td>
 </tr>
 <tr>
 <td><code>packages/domain</code></td>
@@ -107,12 +119,12 @@ runs the model and talks to macOS.</p>
 <tr>
 <td><code>crates/hermione-sync</code></td>
 <td>Rust, Automerge</td>
-<td>The workspace as CRDT documents, for sync between devices (built, not switched on)</td>
+<td>Live CRDT + E2EE sync engine: maps the workspace onto Automerge documents, seals envelopes with Keychain keys, merges offline edits</td>
 </tr>
 <tr>
 <td><code>crates/hermione-relay</code></td>
-<td>Rust</td>
-<td>A small, blind relay for sync that stores only encrypted changes, with a Docker image</td>
+<td>Rust, SQLite</td>
+<td>Blind sync relay storing only encrypted envelopes and attachment chunks; runs via <code>launchd</code> + Cloudflare Tunnel ($0/mo) or Docker</td>
 </tr>
 <tr>
 <td><code>ml/</code></td>
@@ -177,12 +189,81 @@ TypeScript core (a test fails if they differ), then checks each file&#39;s SHA-2
 attachments as files. Every older format opens unchanged: <code>packages/core/fixtures/upgrade</code>
 holds data folders written by each past version&#39;s own code, and a test opens
 every one with the core, the file store and the Rust store on each change.</p>
-<h2 id="sync-next"><a class="anchor" href="#sync-next" aria-label="Link to this section">#</a>Sync (next)</h2>
-<p><code>crates/hermione-sync</code> maps the workspace onto Automerge documents, so two
-devices can change the same project offline and merge without conflicts.
-<code>crates/hermione-relay</code> is the relay: it stores and forwards changes that are
-encrypted on the device, so it sees only their size and timing. It&#39;s built and
-tested but not switched on in the app yet.</p>
+<h2 id="what-you-can-do-across-devices"><a class="anchor" href="#what-you-can-do-across-devices" aria-label="Link to this section">#</a>What you can do across devices</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Mac</th>
+<th>iPad</th>
+<th>iPhone</th>
+<th>External AI apps (MCP)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boards, backlog, sprints, roadmap, releases</td>
+<td>Full (keyboard-first + drag)</td>
+<td>Full (touch + swipe + Move sheet)</td>
+<td>Full (compact mobile nav + swipe)</td>
+<td>Read &amp; mutate via 54 tools</td>
+</tr>
+<tr>
+<td>Wiki pages (Markdown, Visual editor, Mermaid)</td>
+<td>Full</td>
+<td>Full</td>
+<td>Full</td>
+<td>Create, read, update, search</td>
+</tr>
+<tr>
+<td>Reports, goals, burndown, cumulative flow</td>
+<td>Full</td>
+<td>Full</td>
+<td>Full</td>
+<td>Summarize &amp; catch-up tools</td>
+</tr>
+<tr>
+<td>End-to-end encrypted Automerge sync</td>
+<td>Live (LAN + Relay)</td>
+<td>Live (LAN + Relay)</td>
+<td>Live (LAN + Relay)</td>
+<td>Live via Mac workspace</td>
+</tr>
+<tr>
+<td>On-device AI assistant (<code>⌘J</code>)</td>
+<td>Built-in engine + Hermione AI 2B (<code>llama.cpp</code>) + BYO</td>
+<td>Built-in instant engine</td>
+<td>Built-in instant engine</td>
+<td>Uses host app&#39;s own LLM</td>
+</tr>
+<tr>
+<td>Native OS integrations</td>
+<td>Spotlight, global Quick Capture (<code>⇧⌘Space</code>), menus</td>
+<td>Share Sheet, Widgets, App Intents / Shortcuts</td>
+<td>Share Sheet, Widgets, App Intents / Shortcuts</td>
+<td>Private local socket (no API key)</td>
+</tr>
+<tr>
+<td>Undo safety net</td>
+<td>Every edit &amp; AI answer</td>
+<td>Every edit</td>
+<td>Every edit</td>
+<td>Every MCP tool call lands in Undo</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>Free (Apache-2.0)</td>
+<td>Free ($0, all features unlocked)</td>
+<td>Free ($0, all features unlocked)</td>
+<td>Free</td>
+</tr>
+</tbody></table>
+</div><h2 id="sync"><a class="anchor" href="#sync" aria-label="Link to this section">#</a>Sync</h2>
+<p><code>crates/hermione-sync</code> maps the workspace onto Automerge CRDT documents so your
+Mac, iPad, and iPhone can edit the same project offline and merge without
+conflicts. <code>crates/hermione-relay</code> forwards end-to-end encrypted envelopes when
+devices aren&#39;t on the same Wi-Fi, seeing only ciphertext sizes and timestamps.
+Full architecture, pairing sequence, and <code>$0/month</code> self-hosted setup:
+<a href="../sync/">Sync across Mac, iPad &amp; iPhone</a>.</p>
 <h2 id="decisions"><a class="anchor" href="#decisions" aria-label="Link to this section">#</a>Decisions</h2>
 <p>The reasoning behind the big choices is in <code>docs/decisions/</code>: the stack, an
 independent implementation (no code from any other product), moving the rules
@@ -190,12 +271,12 @@ into one core, and the sync design.</p>
 
       <footer class="pager">
         <a class="prev" href="../train-your-own/"><span>Previous</span>Train your own</a>
-        <a class="next" href="../privacy-and-security/"><span>Next</span>Privacy and security</a>
+        <a class="next" href="../sync/"><span>Next</span>Sync across Mac, iPad &amp; iPhone</a>
       </footer>
       <p class="edit"><a href="https://github.com/ansarbuilds/Hermione/blob/main/docs/guide/architecture.md" target="_blank" rel="noopener">Edit this page on GitHub</a></p>
     </article>
   </main>
-  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-parts">The parts</a></li><li><a href="#one-change-end-to-end">One change, end to end</a></li><li><a href="#the-assistant">The assistant</a></li><li><a href="#the-model-runtime">The model runtime</a></li><li><a href="#data">Data</a></li><li><a href="#sync-next">Sync (next)</a></li><li><a href="#decisions">Decisions</a></li></ul></nav>
+  <nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-parts">The parts</a></li><li><a href="#one-change-end-to-end">One change, end to end</a></li><li><a href="#the-assistant">The assistant</a></li><li><a href="#the-model-runtime">The model runtime</a></li><li><a href="#data">Data</a></li><li><a href="#what-you-can-do-across-devices">What you can do across devices</a></li><li><a href="#sync">Sync</a></li><li><a href="#decisions">Decisions</a></li></ul></nav>
 </div>
 <dialog class="search" aria-label="Search">
   <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
