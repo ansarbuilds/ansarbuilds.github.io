@@ -4,6 +4,7 @@
 
      main                  /            (sections are /#projects, /#contact …)
      work                  /work/
+     models                /models/
      project/<slug>        /work/<slug>/
      lineage-demo          /playground/lineage-demo/
 
@@ -15,7 +16,7 @@ export const PLAYGROUND = ["lineage-demo"];
 
 // A view id from the old hash scheme, or "main" for a section id.
 export function routeFromLegacyHash(id) {
-  if (PLAYGROUND.includes(id) || id === "work") return id;
+  if (PLAYGROUND.includes(id) || id === "work" || id === "models") return id;
   if (id.startsWith("project/") && id.length > "project/".length) return id;
   return "main";
 }
@@ -27,12 +28,14 @@ export function routeFromPath(pathname) {
   const [, first, second, extra] = path.split("/");
   if (extra !== undefined) return null;
   if (first === "work") return second ? `project/${second}` : "work";
+  if (first === "models" && !second) return "models";
   if (first === "playground" && PLAYGROUND.includes(second)) return second;
   return null;
 }
 
 export function pathForRoute(route) {
   if (route === "work") return "/work/";
+  if (route === "models") return "/models/";
   if (route.startsWith("project/")) return `/work/${route.slice("project/".length)}/`;
   if (PLAYGROUND.includes(route)) return `/playground/${route}/`;
   return "/";

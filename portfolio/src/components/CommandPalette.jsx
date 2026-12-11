@@ -4,12 +4,13 @@ import { LISTED_PROJECTS } from "../data/projectIndex";
 import { PERSON } from "../data/site";
 import { useRoute } from "../appContexts";
 
-const GROUP_ORDER = ["Sections", "Projects", "Links"];
+const GROUP_ORDER = ["Sections", "Projects", "Models", "Links"];
 
 const SECTION_ITEMS = [
   { label: "Who I am", go: "#about", group: "Sections" },
   { label: "Now · what I'm building", go: "#now", group: "Sections" },
   { label: "Shipped work", go: "#shipped", group: "Sections" },
+  { label: "Models & agents spotlight", go: "/models/", group: "Sections" },
   { label: "How I work", go: "#how", group: "Sections" },
   { label: "Contact", go: "#contact", group: "Sections" },
   { label: "All work, in one list", go: "/work/", group: "Sections" },
@@ -17,6 +18,14 @@ const SECTION_ITEMS = [
 
 // Every listed project, with its kind so a search for "app" or "AI" finds it.
 const PROJECT_ITEMS = LISTED_PROJECTS.map((project) => ({ label: `${project.title} · ${project.kind}`, go: `/work/${project.slug}/`, group: "Projects" }));
+
+const MODEL_ITEMS = [
+  { label: "Sirius v3 dual int8 ONNX · benchmarks & lineage", go: "/models/#deep-sirius", group: "Models" },
+  { label: "Hermione AI 2B QLoRA · 54-tool benchmarks & film", go: "/models/#deep-hermione", group: "Models" },
+  { label: "Hedwig 286.7M from-scratch PyTorch LLM", go: "/models/#deep-hedwig", group: "Models" },
+  { label: "Padfoot binary format verifier & RL baseline", go: "/models/#deep-padfoot", group: "Models" },
+  { label: "Training & RunPod GPU cost ledger ($0 Mac vs cloud)", go: "/models/#cost-ledger", group: "Models" },
+];
 
 const LINK_ITEMS = [
   { label: "Haloscript on the App Store", href: "https://apps.apple.com/ca/app/haloscript/id6820670080", group: "Links" },
@@ -27,7 +36,7 @@ const LINK_ITEMS = [
   { label: "Email · " + PERSON.email, href: "mailto:" + PERSON.email, group: "Links" },
 ];
 
-const ALL_ITEMS = [...SECTION_ITEMS, ...PROJECT_ITEMS, ...LINK_ITEMS]
+const ALL_ITEMS = [...SECTION_ITEMS, ...PROJECT_ITEMS, ...MODEL_ITEMS, ...LINK_ITEMS]
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
 
 /**

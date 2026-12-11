@@ -6,8 +6,9 @@
 // light field 26, icons 4. Framer Motion and the full project stories load
 // only with the older write-ups that use them. The budget keeps that line
 // with some room. The site's own film is gone; the largest file and most
-// of dist are now Hermione's launch page (/p/hermione/: an 8.9 MB film and
-// its docs screenshots), so those two limits allow for it, about 43 MB in all.
+// of dist are now Hermione's launch page (/p/hermione/: a 17.0 MB 60-second
+// film, a 5.7 MB workspace loop and its docs screenshots), so those two
+// limits allow for it, about 58 MB in all.
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -18,8 +19,8 @@ const BUDGET = {
   'first-load JS (gzip)': 110 * KB,
   'first-load CSS (gzip)': 20 * KB,
   'preloaded fonts': 60 * KB,
-  'largest file in dist': 9.5 * MB,
-  'all of dist': 48 * MB,
+  'largest file in dist': 18 * MB,
+  'all of dist': 62 * MB,
 };
 
 const dist = resolve('dist');

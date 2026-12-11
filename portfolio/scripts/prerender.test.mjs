@@ -42,6 +42,9 @@ test('every page tells search engines what it is', async () => {
   const index = nodeOf(await graphOf('dist/work/index.html'), 'CollectionPage');
   assert.equal(index.mainEntity.itemListElement.length, LISTED_SLUGS.length);
 
+  const models = nodeOf(await graphOf('dist/models/index.html'), 'CollectionPage');
+  assert.ok(models.mainEntity.itemListElement.length >= 4);
+
   for (const project of PROJECTS) {
     const graph = await graphOf(`dist/work/${project.slug}/index.html`);
     const work = nodeOf(graph, 'CreativeWork');

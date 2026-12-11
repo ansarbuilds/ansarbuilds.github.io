@@ -66,11 +66,11 @@ export const NOW = {
     "Sirius reads only the title of the window in front of me and asks two small models of my own whether it fits what I'm working on. Each is 32 MB and answers in about 7 ms on the CPU, with no network call. If I drift for two minutes, it checks in once, gently, and offers a way back.",
   ],
   stats: [
-    ["14/14", "real-world test titles judged right (v2)"],
+    ["91.3%", "precision / 96.0% recall on 231 real windows (v3)"],
     ["0", "false nudges while on task"],
     ["32.5 MB", "per model, int8 ONNX"],
   ],
-  status: "v0.2 beta · in progress",
+  status: "v0.3.0-beta · in progress",
   note: "Sirius is a focus aid. It does not diagnose or treat ADHD.",
   shot: { src: "/shots/sirius/drifting-dark.webp", w: 1600, h: 1217, alt: "Sirius noticing a drift: the focus trajectory drops from on task to drifting while a YouTube video is in front." },
   inset: { src: "/shots/sirius/check-in.webp", w: 900, h: 574, alt: "The gentle check-in card: still on App Development, Hermione? with a button back to the file you were in." },

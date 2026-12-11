@@ -18,6 +18,7 @@ import "./site.css";
 // when it is opened.
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
 const ProjectWorkPage = lazy(() => import("./components/ProjectWorkPage"));
+const ModelsSpotlightPage = lazy(() => import("./components/ModelsSpotlightPage"));
 // Pages for projects that are no longer listed keep their original design.
 const ProjectPage = lazy(() => import("./components/ProjectPage"));
 const HedwigPage = lazy(() => import("./components/HedwigPage"));
@@ -68,7 +69,7 @@ function RouteProvider({ children }) {
         },
       });
     }
-    if (next === "main" && section) scrollToSection(section);
+    if (section) scrollToSection(section);
   }, []);
 
   const go = useCallback((href) => {
@@ -111,7 +112,7 @@ function RouteProvider({ children }) {
     window.history.scrollRestoration = "manual";
     const { route: initial, section, legacy } = readLocation();
     if (legacy) window.history.replaceState(null, "", pathForRoute(initial));
-    if (initial === "main" && section) scrollToSection(section);
+    if (section) scrollToSection(section);
   }, []);
 
   // Each view gets its own title, canonical URL and robots rule, and focus
@@ -160,7 +161,7 @@ function RouteProvider({ children }) {
 }
 
 const PALETTE_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
-const SECTIONS = [["#about", "About"], ["#now", "Now"], ["#shipped", "Shipped"], ["/work/", "Work"]];
+const SECTIONS = [["#about", "About"], ["#now", "Now"], ["#shipped", "Shipped"], ["/models/", "Models"], ["/work/", "Work"]];
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => (typeof document === "undefined" ? "light" : currentTheme()));
@@ -205,12 +206,12 @@ function Nav() {
         <a href="/" className="ab-mark" onClick={(event) => { event.preventDefault(); navigate("deck"); }}>
           <span className="ab-mark-sym" aria-hidden="true">MA</span><span>Mohamed Ansar</span>
         </a>
-        <div className="ab-nav-links">{SECTIONS.map(([href, label]) => <a key={href} href={href === "/work/" ? href : `/${href}`}>{label}</a>)}</div>
+        <div className="ab-nav-links">{SECTIONS.map(([href, label]) => <a key={href} href={href.startsWith("/") ? href : `/${href}`}>{label}</a>)}</div>
         <span className="ab-menu" ref={menuRef}>
           <button type="button" className="ab-icon-btn" aria-expanded={menuOpen} aria-controls="nav-menu" onClick={() => setMenuOpen((open) => !open)}>Menu</button>
           {menuOpen && (
             <span id="nav-menu" className="ab-menu-list" onClick={() => setMenuOpen(false)}>
-              {SECTIONS.map(([href, label]) => <a key={href} href={href === "/work/" ? href : `/${href}`}>{label}</a>)}
+              {SECTIONS.map(([href, label]) => <a key={href} href={href.startsWith("/") ? href : `/${href}`}>{label}</a>)}
               <a href="/#contact">Contact</a>
             </span>
           )}
@@ -229,6 +230,7 @@ function Footer() {
       <div className="ab-wrap">
         <p>© {new Date().getFullYear()} {PERSON.name}. Designed and built by me, with AI as the pair programmer.</p>
         <nav aria-label="Footer">
+          <a href="/models/">Models &amp; agents</a>
           <a href="/work/">All work</a>
           <a href={`mailto:${PERSON.email}`}>Email</a>
           <a href={PERSON.github} target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -245,6 +247,7 @@ function RouteLoader() {
 
 function RouteView({ route, arriving }) {
   if (route === "work") return <ProjectWorkPage />;
+  if (route === "models") return <ModelsSpotlightPage />;
   if (route.startsWith("project/")) {
     const slug = route.slice("project/".length);
     if (isListed(slug)) return <CaseStudy slug={slug} />;

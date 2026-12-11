@@ -37,6 +37,8 @@ test('project links point to existing case studies and local pages', async () =>
     const caseStudy = href.match(/^\/work\/([^/]+)\/$/);
     if (caseStudy) {
       assert.ok(slugs.has(caseStudy[1]), `unknown case study: ${href}`);
+    } else if (href === '/models/' || href.startsWith('/models/#')) {
+      assert.ok(true);
     } else if (href.startsWith('/playground/')) {
       assert.ok(PLAYGROUND.includes(href.split('/')[2]), `unknown playground view: ${href}`);
     } else if (href.startsWith('/') && !href.startsWith('//')) {

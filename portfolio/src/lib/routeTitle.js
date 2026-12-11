@@ -6,6 +6,7 @@ export const SITE_TITLE = "Mohamed Ansar · Local-first apps and on-device AI";
 
 const VIEW_TITLES = {
   "lineage-demo": "Data lineage explorer",
+  models: "Models & Agents",
   work: "Work",
 };
 

@@ -131,6 +131,17 @@ function Shipped() {
         <div className="ab-spots">
           {SHIPPED.map((item, i) => <Spotlight item={item} flip={i % 2 === 1} key={item.slug} />)}
         </div>
+        <Reveal as="aside" className="ab-models-callout" aria-labelledby="models-callout-title">
+          <div>
+            <p className="ab-kicker"><span className="ab-dot" aria-hidden="true" />Spotlight · Custom AI Models &amp; Agents</p>
+            <h3 id="models-callout-title" className="ab-title-l" style={{ marginTop: 14 }}>How I train small models and run them locally for $0.</h3>
+            <p className="ab-copy">Every custom model and on-device agent I have built, side by side: why off-the-shelf models failed, how the data and release gates work, interactive loss and benchmark graphs, films, and real RunPod GPU bills vs. $0 Mac runs.</p>
+            <div className="ab-actions">
+              <a className="ab-btn is-primary" href="/models/"><span>Open Models &amp; Agents Spotlight</span><ArrowRight size={15} aria-hidden="true" /></a>
+            </div>
+          </div>
+          <Stats items={[["$21.51", "logged RunPod GPU spend"], ["6.03 ms", "fastest CPU ONNX judgement"], ["$0/mo", "ongoing local inference"]]} />
+        </Reveal>
       </div>
     </section>
   );

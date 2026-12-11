@@ -20,7 +20,7 @@ for (const width of [375, 390]) {
     test.skip(info.project.name !== 'mobile', 'one phone run is enough');
     await page.addInitScript((key) => sessionStorage.setItem(key, '1'), INTRO_KEY);
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ['/', '/work/', '/work/hermione/', '/work/sirius/']) {
+    for (const path of ['/', '/work/', '/models/', '/work/hermione/', '/work/sirius/']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await overflow(page), path).toEqual([]);

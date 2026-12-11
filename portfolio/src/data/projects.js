@@ -72,6 +72,7 @@ export const PROJECTS = [
     ],
     links: [
       { label: "Standalone story & technical page", href: "/p/hermione/" },
+      { label: "Models & agents spotlight", href: "/models/" },
       { label: "Models on Hugging Face", href: "https://huggingface.co/ansarbuilds/hermione-models", external: true },
       { label: "Download Mac app (v0.4.0)", href: "https://github.com/ansarbuilds/Hermione/releases", external: true },
       { label: "Source on GitHub", href: "https://github.com/ansarbuilds/Hermione", external: true },
@@ -161,6 +162,7 @@ export const PROJECTS = [
     },
     links: [
       { label: "Try the live demo", href: "https://huggingface.co/spaces/ansarbuilds/hedwig-demo", external: true, primary: true },
+      { label: "Models & agents spotlight", href: "/models/" },
       { label: "Code on GitHub", href: "https://github.com/ansarbuilds/hedwig", external: true },
       { label: "Weights on Hugging Face", href: "https://huggingface.co/ansarbuilds/hedwig-300m", external: true },
     ],
@@ -970,14 +972,14 @@ export const PROJECTS = [
     title: "Sirius",
     kind: "An offline focus aid for ADHD, on the Mac",
     accent: "cyan",
-    status: "Mac beta v0.2 · in progress · models on Hugging Face",
+    status: "Mac beta v0.3.0-beta · in progress · models on Hugging Face",
     icon: "/shots/sirius/check-in.webp",
     shots: ["/shots/sirius/drifting-dark.webp", "/shots/sirius/check-in.webp"],
     hook: "Sirius reads the title of the window in front of you and asks two small on-device models whether it fits your work. If you drift for two minutes, it checks in once, gently. Nothing leaves your Mac.",
     stats: [
-      { value: "14/14", label: "titles judged right on the v2 real-world benchmark, including deceptive titles and YouTube (v1: 7/14)", short: "real-world titles right" },
-      { value: "0", label: "false nudges while on task, on the held-out test split", short: "false nudges on task" },
-      { value: "~7 ms", label: "median time per judgement on the CPU (6.50 ms core model, 7.88 ms YouTube model)", short: "per judgement, CPU" },
+      { value: "91.3%", label: "rabbit-hole precision and 96.0% recall on 231 recorded Mac windows for the v3 dual int8 ONNX router", short: "v3 real-window precision" },
+      { value: "0", label: "false nudges while on task, on the held-out SiriusBench test split", short: "false nudges on task" },
+      { value: "~6.5 ms", label: "median time per judgement on the CPU (7.08 ms core model, 6.03 ms YouTube model)", short: "per judgement, CPU" },
       { value: "32.5 MB", label: "each int8 ONNX model, run locally from Rust", short: "per model" },
     ],
     role: "Designed, built and trained on my own: the Mac app, the data, the models and the benchmarks.",
@@ -995,6 +997,7 @@ export const PROJECTS = [
     ],
     links: [
       { label: "Try the models in your browser", href: "https://huggingface.co/spaces/ansarbuilds/sirius-demo", external: true, primary: true },
+      { label: "Models & agents spotlight", href: "/models/" },
       { label: "Sirius-Core on Hugging Face", href: "https://huggingface.co/ansarbuilds/Sirius-Core", external: true },
     ],
   },

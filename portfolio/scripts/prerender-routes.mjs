@@ -10,6 +10,7 @@
 import { readFile, writeFile, mkdir, access, copyFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { PROJECTS } from '../src/data/projects.js';
+import { COMPARISON_MATRIX, SPOTLIGHT_HERO } from '../src/data/modelsSpotlight.js';
 import { HERO, LISTED_SLUGS, NOW, PERSON as ME, SHIPPED, STORY, isListed } from '../src/data/site.js';
 import { PLAYGROUND, pathForRoute } from '../src/lib/routes.js';
 import { titleForRoute } from '../src/lib/routeTitle.js';
@@ -22,6 +23,7 @@ const exists = (file) => access(file).then(() => true, () => false);
 
 const VIEW_DESCRIPTIONS = {
   work: 'Everything Mohamed Ansar has shipped or is building now: Hermione, saywhen, Haloscript and Sirius.',
+  models: 'Custom on-device AI models and local-first agents by Mohamed Ansar: architectures, benchmarks, lineage graphs and real RunPod vs $0 Mac training costs.',
   'lineage-demo': 'An interactive data lineage explorer: follow a column from source to report.',
 };
 
@@ -134,6 +136,42 @@ pages.push({
     crumbs(['Home', 'home'], [INDEX_NAME, 'work']),
   ],
 });
+const MODELS_NAME = titleForRoute('models').split(' · ')[0];
+pages.push({
+  route: 'models',
+  listed: true,
+  title: titleForRoute('models'),
+  description: VIEW_DESCRIPTIONS.models,
+  image: null,
+  body: [
+    `<h1>${escape(MODELS_NAME)}</h1>`,
+    `<p>${escape(SPOTLIGHT_HERO.lede)}</p>`,
+    `<ul>${COMPARISON_MATRIX.map((row) => `<li><strong>${escape(row.name)}</strong>: ${escape(row.headline)} (${escape(row.trainCost)})</li>`).join('')}</ul>`,
+    `<p><a href="/">Portfolio home</a></p>`,
+  ].join(''),
+  data: [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${ORIGIN}${pathForRoute('models')}#page`,
+      name: titleForRoute('models'),
+      description: VIEW_DESCRIPTIONS.models,
+      url: ORIGIN + pathForRoute('models'),
+      author: PERSON,
+      isPartOf: WEBSITE,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: COMPARISON_MATRIX.length,
+        itemListElement: COMPARISON_MATRIX.map((row, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: row.name,
+          url: ORIGIN + (row.anchor.startsWith('/') ? row.anchor : `/models/${row.anchor}`),
+        })),
+      },
+    },
+    crumbs(['Home', 'home'], [MODELS_NAME, 'models']),
+  ],
+});
 for (const route of PLAYGROUND) {
   const title = titleForRoute(route);
   pages.push({ route, listed: false, noindex: true, title, description: VIEW_DESCRIPTIONS[route], image: null, body: `<h1>${escape(title.split(' · ')[0])}</h1><p>${escape(VIEW_DESCRIPTIONS[route])}</p><p><a href="/">Portfolio home</a></p>` });
@@ -167,6 +205,7 @@ await writeFile(resolve(DIST, 'index.html'), page({
     ...STORY.paragraphs.map((text) => `<p>${escape(text)}</p>`),
     `<h2>Building now</h2><ul>${item(NOW.slug, NOW.line)}</ul>`,
     `<h2>Shipped</h2><ul>${SHIPPED.map((spot) => item(spot.slug, spot.line)).join('')}</ul>`,
+    `<h2><a href="/models/">Models &amp; Agents Spotlight</a></h2><p>${escape(SPOTLIGHT_HERO.lede)}</p>`,
     `<h2>Contact</h2><p><a href="mailto:${escape(ME.email)}">${escape(ME.email)}</a> · <a href="${escape(ME.github)}">GitHub</a> · <a href="${escape(ME.linkedin)}">LinkedIn</a></p>`,
   ].join(''),
 }));

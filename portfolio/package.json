@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender-routes.mjs",
     "lint": "oxlint",
-    "test:unit": "node --test src/lib/sentences.test.mjs src/lib/theme.test.mjs src/data/projectIndex.test.mjs scripts/telemetry.test.mjs",
+    "test:unit": "node --test src/lib/sentences.test.mjs src/lib/theme.test.mjs src/data/projectIndex.test.mjs src/data/modelsSpotlight.test.mjs scripts/telemetry.test.mjs",
     "preview": "vite preview",
     "check:budget": "node scripts/check-budget.mjs",
     "sync:telemetry": "node scripts/sync-telemetry.mjs",
