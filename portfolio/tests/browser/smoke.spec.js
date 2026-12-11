@@ -12,7 +12,7 @@ test('the home page tells the story in order, with every section in it', async (
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeAttached();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Software that runs');
   const order = await page.evaluate(() => [...document.querySelectorAll('main section[id]')].map((s) => s.id));
-  expect(order).toEqual(['top', 'about', 'now', 'shipped', 'how', 'contact']);
+  expect(order).toEqual(['top', 'about', 'now', 'shipped', 'models', 'how', 'contact']);
   // The three spotlights, in the order they were asked for.
   const spots = await page.locator('.ab-spot').evaluateAll((nodes) => nodes.map((n) => n.id));
   expect(spots).toEqual(['shipped-hermione', 'shipped-saywhen', 'shipped-haloscript']);
@@ -205,7 +205,7 @@ test('the models & agents spotlight opens from home, filters, switches charts an
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.evaluate(() => { window.__sameDocument = true; });
-  await page.locator('.ab-models-callout a[href="/models/"]').click();
+  await page.locator('#models a[href="/models/"]').click();
   await expect(page).toHaveURL(/\/models\/$/);
   expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Models & Agents');

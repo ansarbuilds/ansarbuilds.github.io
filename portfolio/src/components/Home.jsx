@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { CONTACT, HERO, HOW_I_WORK, NOW, PERSON, SHIPPED, STORY } from "../data/site";
+import { COMPARISON_MATRIX } from "../data/modelsSpotlight";
 import { getProject } from "../data/projectIndex";
 import TELEMETRY from "../data/telemetry.json";
 import { Button, Chips, CountUp, Device, Reveal, Stats } from "./bits";
@@ -131,16 +132,74 @@ function Shipped() {
         <div className="ab-spots">
           {SHIPPED.map((item, i) => <Spotlight item={item} flip={i % 2 === 1} key={item.slug} />)}
         </div>
-        <Reveal as="aside" className="ab-models-callout" aria-labelledby="models-callout-title">
-          <div>
-            <p className="ab-kicker"><span className="ab-dot" aria-hidden="true" />Spotlight · Custom AI Models &amp; Agents</p>
-            <h3 id="models-callout-title" className="ab-title-l" style={{ marginTop: 14 }}>How I train small models and run them locally for $0.</h3>
-            <p className="ab-copy">Every custom model and on-device agent I have built, side by side: why off-the-shelf models failed, how the data and release gates work, interactive loss and benchmark graphs, films, and real RunPod GPU bills vs. $0 Mac runs.</p>
-            <div className="ab-actions">
-              <a className="ab-btn is-primary" href="/models/"><span>Open Models &amp; Agents Spotlight</span><ArrowRight size={15} aria-hidden="true" /></a>
-            </div>
-          </div>
-          <Stats items={[["$21.51", "logged RunPod GPU spend"], ["6.03 ms", "fastest CPU ONNX judgement"], ["$0/mo", "ongoing local inference"]]} />
+      </div>
+    </section>
+  );
+}
+
+const HOME_MODEL_IDS = ["sirius", "hermione", "hedwig", "padfoot", "saywhen", "studies"];
+const HOME_MODELS = HOME_MODEL_IDS.map((id) => COMPARISON_MATRIX.find((m) => m.id === id)).filter(Boolean);
+
+function ModelsSection() {
+  return (
+    <section className="ab-section ab-models" id="models" aria-labelledby="models-title">
+      <div className="ab-wrap">
+        <Reveal className="ab-section-head">
+          <p className="ab-kicker">04 · Models &amp; Agents</p>
+          <h2 id="models-title" className="ab-title-section">Small models I trained and run locally for $0.</h2>
+          <p className="ab-line">Why I built each one, how it was trained, what it scored, and what the GPUs actually cost.</p>
+        </Reveal>
+
+        <Reveal delay={80}>
+          <Stats
+            className="is-wide"
+            items={[
+              ["$21.51", "logged RunPod GPU spend"],
+              ["6.03 ms", "fastest CPU ONNX judgement"],
+              ["286.7M", "largest from-scratch params"],
+              ["$0/mo", "ongoing local inference"],
+            ]}
+          />
+        </Reveal>
+
+        <div className="ab-models-grid">
+          {HOME_MODELS.map((item, i) => {
+            const href = item.anchor.startsWith("#") ? `/models/${item.anchor}` : item.anchor;
+            return (
+              <Reveal as="article" key={item.id} delay={i * 45} className="ab-model-tile">
+                <p className="ab-kicker">{item.status}</p>
+                <h3 className="ab-model-tile-title">
+                  <a href={href}>{item.name}</a>
+                </h3>
+                <p className="ab-model-tile-why">{item.purpose}</p>
+                <dl className="ab-model-tile-meta">
+                  <div>
+                    <dt>Architecture</dt>
+                    <dd>{item.architecture}</dd>
+                  </div>
+                  <div>
+                    <dt>Benchmark</dt>
+                    <dd><strong>{item.headline}</strong></dd>
+                  </div>
+                  <div>
+                    <dt>Cost</dt>
+                    <dd>{item.trainCost} · {item.inferCost}</dd>
+                  </div>
+                </dl>
+                <a className="ab-text-link" href={href}>
+                  <span>Deep dive, lineage &amp; graphs</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              </Reveal>
+            );
+          })}
+        </div>
+
+        <Reveal delay={160} className="ab-actions">
+          <a className="ab-btn is-primary" href="/models/">
+            <span>Open full Models &amp; Agents Spotlight (all 10, graphs &amp; films)</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </a>
         </Reveal>
       </div>
     </section>
@@ -151,7 +210,7 @@ function HowIWork() {
   return (
     <section className="ab-section ab-how" id="how" aria-labelledby="how-title">
       <div className="ab-wrap ab-split">
-        <Reveal className="ab-split-label"><p className="ab-kicker">04 · {HOW_I_WORK.title}</p><h2 id="how-title" className="sr-only">{HOW_I_WORK.title}</h2></Reveal>
+        <Reveal className="ab-split-label"><p className="ab-kicker">05 · {HOW_I_WORK.title}</p><h2 id="how-title" className="sr-only">{HOW_I_WORK.title}</h2></Reveal>
         <div>
           <ol className="ab-principles">
             {HOW_I_WORK.points.map(([lead, text], i) => (
@@ -171,7 +230,7 @@ function Contact() {
   return (
     <section className="ab-section ab-contact" id="contact" aria-labelledby="contact-title">
       <div className="ab-wrap">
-        <Reveal><p className="ab-kicker">05 · Contact</p></Reveal>
+        <Reveal><p className="ab-kicker">06 · Contact</p></Reveal>
         <Reveal delay={60}><h2 id="contact-title" className="ab-contact-title">{CONTACT.title}</h2></Reveal>
         <Reveal delay={120}><p className="ab-line">{CONTACT.line}</p></Reveal>
         <Reveal delay={160}><a className="ab-email" href={`mailto:${PERSON.email}`}>{PERSON.email}</a></Reveal>
@@ -191,6 +250,7 @@ export default function Home({ arriving = false }) {
       <Story />
       <Now />
       <Shipped />
+      <ModelsSection />
       <HowIWork />
       <Contact />
     </>
