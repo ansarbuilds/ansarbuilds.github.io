@@ -7,7 +7,7 @@
 export const UNIFIED_FILM = {
   src: "/p/models/film.mp4",
   poster: "/p/models/poster.jpg",
-  duration: "00:45",
+  duration: "00:48",
   title: "Hermione AI & Hedwig: two local models, $21.51 trained, $0 offline",
 };
 
