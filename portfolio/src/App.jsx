@@ -161,7 +161,7 @@ function RouteProvider({ children }) {
 }
 
 const PALETTE_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
-const SECTIONS = [["#about", "About"], ["#now", "Now"], ["#shipped", "Shipped"], ["#models", "Models"], ["/work/", "Work"]];
+const SECTIONS = [["#about", "About"], ["#models", "Models"], ["#now", "Now"], ["#shipped", "Shipped"], ["/work/", "Work"]];
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => (typeof document === "undefined" ? "light" : currentTheme()));

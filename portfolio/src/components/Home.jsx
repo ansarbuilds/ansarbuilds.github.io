@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowRight, Play } from "lucide-react";
 import { CONTACT, HERO, HOW_I_WORK, NOW, PERSON, SHIPPED, STORY } from "../data/site";
-import { HOME_MODELS } from "../data/modelsSpotlight";
+import { DEEP_DIVE_MODELS, HOME_MODELS } from "../data/modelsSpotlight";
 import { getProject } from "../data/projectIndex";
 import TELEMETRY from "../data/telemetry.json";
 import { Button, Chips, CountUp, Device, Reveal, Stats } from "./bits";
@@ -74,7 +75,7 @@ function Now() {
     <section className="ab-section ab-now" id="now" aria-labelledby="now-title">
       <div className="ab-wrap">
         <Reveal className="ab-section-head">
-          <p className="ab-kicker">02 · Now</p>
+          <p className="ab-kicker">03 · Now</p>
         </Reveal>
         <div className="ab-now-card">
           <div className="ab-now-text">
@@ -126,7 +127,7 @@ function Shipped() {
     <section className="ab-section ab-shipped" id="shipped" aria-labelledby="shipped-title">
       <div className="ab-wrap">
         <Reveal className="ab-section-head">
-          <p className="ab-kicker">03 · Shipped</p>
+          <p className="ab-kicker">04 · Shipped</p>
           <h2 id="shipped-title" className="ab-title-section">Three things I built, finished, and put out in the world.</h2>
         </Reveal>
         <div className="ab-spots">
@@ -137,12 +138,35 @@ function Shipped() {
   );
 }
 
+function HomeModelVideo({ video }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="ab-model-film">
+      {playing ? (
+        <video src={video.src} poster={video.poster} controls autoPlay playsInline preload="metadata" />
+      ) : (
+        <>
+          <img src={video.poster} alt={video.title} loading="lazy" decoding="async" />
+          <div className="ab-model-film-scrim">
+            <span className="ab-model-film-tag">Film · {video.duration}</span>
+            <button type="button" className="ab-model-play" onClick={() => setPlaying(true)} aria-label={`Play ${video.title}`}>
+              <Play size={14} aria-hidden="true" />
+              <span>Play film</span>
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ModelsSection() {
+  const byId = Object.fromEntries(DEEP_DIVE_MODELS.map((m) => [m.id, m]));
   return (
     <section className="ab-section ab-models" id="models" aria-labelledby="models-title">
       <div className="ab-wrap">
         <Reveal className="ab-section-head">
-          <p className="ab-kicker">04 · Models</p>
+          <p className="ab-kicker">02 · Models</p>
           <h2 id="models-title" className="ab-title-section">Two custom models I trained and run locally for $0.</h2>
           <p className="ab-line">Hermione AI (2B QLoRA tool-calling specialist) and Hedwig (286.7M from-scratch PyTorch LLM): why I built them, what they scored, and the exact GPU bills.</p>
         </Reveal>
@@ -160,33 +184,37 @@ function ModelsSection() {
         </Reveal>
 
         <div className="ab-models-grid">
-          {HOME_MODELS.map((item, i) => (
-            <Reveal as="article" key={item.id} delay={i * 50} className="ab-model-tile">
-              <p className="ab-kicker">{item.status}</p>
-              <h3 className="ab-model-tile-title">
-                <a href={item.anchor}>{item.name}</a>
-              </h3>
-              <p className="ab-model-tile-why">{item.purpose}</p>
-              <dl className="ab-model-tile-meta">
-                <div>
-                  <dt>Architecture</dt>
-                  <dd>{item.architecture}</dd>
-                </div>
-                <div>
-                  <dt>Benchmark</dt>
-                  <dd><strong>{item.headline}</strong></dd>
-                </div>
-                <div>
-                  <dt>Cost</dt>
-                  <dd>{item.cost}</dd>
-                </div>
-              </dl>
-              <a className="ab-text-link" href={item.anchor}>
-                <span>Deep dive, lineage, graphs &amp; film</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </a>
-            </Reveal>
-          ))}
+          {HOME_MODELS.map((item, i) => {
+            const video = byId[item.id]?.video;
+            return (
+              <Reveal as="article" key={item.id} delay={i * 50} className="ab-model-tile">
+                {video && <HomeModelVideo video={video} />}
+                <p className="ab-kicker">{item.status}</p>
+                <h3 className="ab-model-tile-title">
+                  <a href={item.anchor}>{item.name}</a>
+                </h3>
+                <p className="ab-model-tile-why">{item.purpose}</p>
+                <dl className="ab-model-tile-meta">
+                  <div>
+                    <dt>Architecture</dt>
+                    <dd>{item.architecture}</dd>
+                  </div>
+                  <div>
+                    <dt>Benchmark</dt>
+                    <dd><strong>{item.headline}</strong></dd>
+                  </div>
+                  <div>
+                    <dt>Cost</dt>
+                    <dd>{item.cost}</dd>
+                  </div>
+                </dl>
+                <a className="ab-text-link" href={item.anchor}>
+                  <span>Deep dive, lineage &amp; graphs</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              </Reveal>
+            );
+          })}
         </div>
 
         <Reveal delay={160} className="ab-actions">
@@ -242,9 +270,9 @@ export default function Home({ arriving = false }) {
     <>
       <Hero arriving={arriving} />
       <Story />
+      <ModelsSection />
       <Now />
       <Shipped />
-      <ModelsSection />
       <HowIWork />
       <Contact />
     </>
