@@ -200,29 +200,30 @@ test('the command palette lists every project, works by keyboard and gives focus
   await expect(page).toHaveURL(/\/work\/saywhen\/$/);
 });
 
-test('the models & agents spotlight opens from home, filters, switches charts and works under reduced motion', async ({ page }) => {
+test('the models spotlight opens from home, filters Hermione and Hedwig, and works under reduced motion', async ({ page }) => {
   await page.addInitScript(seen, INTRO_KEY);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page.locator('#models .ab-model-tile')).toHaveCount(2);
   await page.evaluate(() => { window.__sameDocument = true; });
   await page.locator('#models a[href="/models/"]').click();
   await expect(page).toHaveURL(/\/models\/$/);
   expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Models & Agents');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Two Models');
 
-  // Filter to Custom Models (4) and verify matrix + deep-dive cards filter cleanly.
-  await page.getByRole('button', { name: /Custom Models/ }).click();
-  await expect(page.locator('#comparison-matrix tbody tr')).toHaveCount(4);
-  await expect(page.locator('.ms-deep-grid > article')).toHaveCount(4);
+  // Filter to Hedwig (3 checkpoints, 1 deep-dive card).
+  await page.getByRole('button', { name: /Hedwig \(3\)/ }).click();
+  await expect(page.locator('#comparison-matrix tbody tr')).toHaveCount(3);
+  await expect(page.locator('.ms-deep-grid > article')).toHaveCount(1);
 
-  // Switch Sirius to its 1,500-step M4 MPS training loss curve.
-  const siriusCard = page.locator('#deep-sirius');
-  await siriusCard.getByRole('button', { name: '1,500-Step M4 MPS Loss' }).click();
-  await expect(siriusCard.getByLabel('Inspect Sirius training step')).toBeVisible();
+  // Switch Hedwig to its 26x speed race chart.
+  const hedwigCard = page.locator('#deep-hedwig');
+  await hedwigCard.getByRole('button', { name: 'M4 Air vs RunPod 26x Speed Race' }).click();
+  await expect(hedwigCard.getByText('RunPod RTX A5000 ($0.10 · $0.28/hr)')).toBeVisible();
 
   // No link on the spotlight points to a private GitHub repository.
   const hrefs = await page.locator('main a[href*="github.com/ansarbuilds/"]').evaluateAll((nodes) => nodes.map((n) => n.href));
   for (const href of hrefs) {
-    expect(href).not.toMatch(/github\.com\/ansarbuilds\/(Hermione|sirius|haloscript|decision-models|padfoot|Robin|site-recon|ai-digital-double)(\/|$)/i);
+    expect(href).not.toMatch(/github\.com\/ansarbuilds\/(Hermione|sirius|haloscript|decision-models)(\/|$)/i);
   }
 });

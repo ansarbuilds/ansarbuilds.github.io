@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { CONTACT, HERO, HOW_I_WORK, NOW, PERSON, SHIPPED, STORY } from "../data/site";
-import { COMPARISON_MATRIX } from "../data/modelsSpotlight";
+import { HOME_MODELS } from "../data/modelsSpotlight";
 import { getProject } from "../data/projectIndex";
 import TELEMETRY from "../data/telemetry.json";
 import { Button, Chips, CountUp, Device, Reveal, Stats } from "./bits";
@@ -137,67 +137,61 @@ function Shipped() {
   );
 }
 
-const HOME_MODEL_IDS = ["sirius", "hermione", "hedwig", "padfoot", "saywhen", "studies"];
-const HOME_MODELS = HOME_MODEL_IDS.map((id) => COMPARISON_MATRIX.find((m) => m.id === id)).filter(Boolean);
-
 function ModelsSection() {
   return (
     <section className="ab-section ab-models" id="models" aria-labelledby="models-title">
       <div className="ab-wrap">
         <Reveal className="ab-section-head">
-          <p className="ab-kicker">04 · Models &amp; Agents</p>
-          <h2 id="models-title" className="ab-title-section">Small models I trained and run locally for $0.</h2>
-          <p className="ab-line">Why I built each one, how it was trained, what it scored, and what the GPUs actually cost.</p>
+          <p className="ab-kicker">04 · Models</p>
+          <h2 id="models-title" className="ab-title-section">Two custom models I trained and run locally for $0.</h2>
+          <p className="ab-line">Hermione AI (2B QLoRA tool-calling specialist) and Hedwig (286.7M from-scratch PyTorch LLM): why I built them, what they scored, and the exact GPU bills.</p>
         </Reveal>
 
         <Reveal delay={80}>
           <Stats
             className="is-wide"
             items={[
-              ["$21.51", "logged RunPod GPU spend"],
-              ["6.03 ms", "fastest CPU ONNX judgement"],
-              ["286.7M", "largest from-scratch params"],
+              ["$21.51", "total verified RunPod GPU spend"],
+              ["96.7%", "Hermione 2B+Web exact match"],
+              ["286.7M", "Hedwig from-scratch params"],
               ["$0/mo", "ongoing local inference"],
             ]}
           />
         </Reveal>
 
         <div className="ab-models-grid">
-          {HOME_MODELS.map((item, i) => {
-            const href = item.anchor.startsWith("#") ? `/models/${item.anchor}` : item.anchor;
-            return (
-              <Reveal as="article" key={item.id} delay={i * 45} className="ab-model-tile">
-                <p className="ab-kicker">{item.status}</p>
-                <h3 className="ab-model-tile-title">
-                  <a href={href}>{item.name}</a>
-                </h3>
-                <p className="ab-model-tile-why">{item.purpose}</p>
-                <dl className="ab-model-tile-meta">
-                  <div>
-                    <dt>Architecture</dt>
-                    <dd>{item.architecture}</dd>
-                  </div>
-                  <div>
-                    <dt>Benchmark</dt>
-                    <dd><strong>{item.headline}</strong></dd>
-                  </div>
-                  <div>
-                    <dt>Cost</dt>
-                    <dd>{item.trainCost} · {item.inferCost}</dd>
-                  </div>
-                </dl>
-                <a className="ab-text-link" href={href}>
-                  <span>Deep dive, lineage &amp; graphs</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </a>
-              </Reveal>
-            );
-          })}
+          {HOME_MODELS.map((item, i) => (
+            <Reveal as="article" key={item.id} delay={i * 50} className="ab-model-tile">
+              <p className="ab-kicker">{item.status}</p>
+              <h3 className="ab-model-tile-title">
+                <a href={item.anchor}>{item.name}</a>
+              </h3>
+              <p className="ab-model-tile-why">{item.purpose}</p>
+              <dl className="ab-model-tile-meta">
+                <div>
+                  <dt>Architecture</dt>
+                  <dd>{item.architecture}</dd>
+                </div>
+                <div>
+                  <dt>Benchmark</dt>
+                  <dd><strong>{item.headline}</strong></dd>
+                </div>
+                <div>
+                  <dt>Cost</dt>
+                  <dd>{item.cost}</dd>
+                </div>
+              </dl>
+              <a className="ab-text-link" href={item.anchor}>
+                <span>Deep dive, lineage, graphs &amp; film</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
+            </Reveal>
+          ))}
         </div>
 
         <Reveal delay={160} className="ab-actions">
           <a className="ab-btn is-primary" href="/models/">
-            <span>Open full Models &amp; Agents Spotlight (all 10, graphs &amp; films)</span>
+            <span>Open full Models Spotlight (Hermione &amp; Hedwig)</span>
             <ArrowRight size={15} aria-hidden="true" />
           </a>
         </Reveal>

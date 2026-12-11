@@ -997,7 +997,6 @@ export const PROJECTS = [
     ],
     links: [
       { label: "Try the models in your browser", href: "https://huggingface.co/spaces/ansarbuilds/sirius-demo", external: true, primary: true },
-      { label: "Models & agents spotlight", href: "/models/" },
       { label: "Sirius-Core on Hugging Face", href: "https://huggingface.co/ansarbuilds/Sirius-Core", external: true },
     ],
   },

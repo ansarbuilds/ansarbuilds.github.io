@@ -20,11 +20,9 @@ const SECTION_ITEMS = [
 const PROJECT_ITEMS = LISTED_PROJECTS.map((project) => ({ label: `${project.title} · ${project.kind}`, go: `/work/${project.slug}/`, group: "Projects" }));
 
 const MODEL_ITEMS = [
-  { label: "Sirius v3 dual int8 ONNX · benchmarks & lineage", go: "/models/#deep-sirius", group: "Models" },
   { label: "Hermione AI 2B QLoRA · 54-tool benchmarks & film", go: "/models/#deep-hermione", group: "Models" },
   { label: "Hedwig 286.7M from-scratch PyTorch LLM", go: "/models/#deep-hedwig", group: "Models" },
-  { label: "Padfoot binary format verifier & RL baseline", go: "/models/#deep-padfoot", group: "Models" },
-  { label: "Training & RunPod GPU cost ledger ($0 Mac vs cloud)", go: "/models/#cost-ledger", group: "Models" },
+  { label: "Training & RunPod GPU cost ledger ($21.51 total)", go: "/models/#cost-ledger", group: "Models" },
 ];
 
 const LINK_ITEMS = [
