@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowRight, Play } from "lucide-react";
 import { CONTACT, HERO, HOW_I_WORK, NOW, PERSON, SHIPPED, STORY } from "../data/site";
-import { DEEP_DIVE_MODELS, HOME_MODELS } from "../data/modelsSpotlight";
+import { UNIFIED_FILM, UNIFIED_SPOTLIGHT } from "../data/modelsSpotlight";
 import { getProject } from "../data/projectIndex";
 import TELEMETRY from "../data/telemetry.json";
 import { Button, Chips, CountUp, Device, Reveal, Stats } from "./bits";
@@ -149,7 +149,7 @@ function HomeModelVideo({ video }) {
           <img src={video.poster} alt={video.title} loading="lazy" decoding="async" />
           <div className="ab-model-film-scrim">
             <span className="ab-model-film-tag">Film · {video.duration}</span>
-            <button type="button" className="ab-model-play" onClick={() => setPlaying(true)} aria-label={`Play ${video.title}`}>
+            <button type="button" className="ab-model-play" onClick={() => setPlaying(true)} aria-label={`Play film: ${video.title}`}>
               <Play size={14} aria-hidden="true" />
               <span>Play film</span>
             </button>
@@ -161,68 +161,34 @@ function HomeModelVideo({ video }) {
 }
 
 function ModelsSection() {
-  const byId = Object.fromEntries(DEEP_DIVE_MODELS.map((m) => [m.id, m]));
   return (
     <section className="ab-section ab-models" id="models" aria-labelledby="models-title">
       <div className="ab-wrap">
         <Reveal className="ab-section-head">
           <p className="ab-kicker">02 · Models</p>
-          <h2 id="models-title" className="ab-title-section">Two custom models I trained and run locally for $0.</h2>
-          <p className="ab-line">Hermione AI (2B QLoRA tool-calling specialist) and Hedwig (286.7M from-scratch PyTorch LLM): why I built them, what they scored, and the exact GPU bills.</p>
         </Reveal>
-
-        <Reveal delay={80}>
-          <Stats
-            className="is-wide"
-            items={[
-              ["$21.51", "total verified RunPod GPU spend"],
-              ["96.7%", "Hermione 2B+Web exact match"],
-              ["286.7M", "Hedwig from-scratch params"],
-              ["$0/mo", "ongoing local inference"],
-            ]}
-          />
-        </Reveal>
-
-        <div className="ab-models-grid">
-          {HOME_MODELS.map((item, i) => {
-            const video = byId[item.id]?.video;
-            return (
-              <Reveal as="article" key={item.id} delay={i * 50} className="ab-model-tile">
-                {video && <HomeModelVideo video={video} />}
-                <p className="ab-kicker">{item.status}</p>
-                <h3 className="ab-model-tile-title">
-                  <a href={item.anchor}>{item.name}</a>
-                </h3>
-                <p className="ab-model-tile-why">{item.purpose}</p>
-                <dl className="ab-model-tile-meta">
-                  <div>
-                    <dt>Architecture</dt>
-                    <dd>{item.architecture}</dd>
-                  </div>
-                  <div>
-                    <dt>Benchmark</dt>
-                    <dd><strong>{item.headline}</strong></dd>
-                  </div>
-                  <div>
-                    <dt>Cost</dt>
-                    <dd>{item.cost}</dd>
-                  </div>
-                </dl>
-                <a className="ab-text-link" href={item.anchor}>
-                  <span>Deep dive, lineage &amp; graphs</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </a>
-              </Reveal>
-            );
-          })}
+        <div className="ab-now-card ab-models-card">
+          <div className="ab-now-text">
+            <Reveal><p className="ab-live"><span className="ab-live-dot" aria-hidden="true" />{UNIFIED_SPOTLIGHT.badge}</p></Reveal>
+            <Reveal delay={60}><h2 id="models-title" className="ab-title-xl">{UNIFIED_SPOTLIGHT.title}</h2></Reveal>
+            <Reveal delay={120}><p className="ab-line">{UNIFIED_SPOTLIGHT.line}</p></Reveal>
+            {UNIFIED_SPOTLIGHT.copy.map((text, i) => (
+              <Reveal as="p" className="ab-copy" delay={160 + i * 60} key={i}>{text}</Reveal>
+            ))}
+            <Reveal delay={240}><Stats items={UNIFIED_SPOTLIGHT.stats} /></Reveal>
+            <Reveal delay={280} className="ab-actions">
+              {UNIFIED_SPOTLIGHT.links.map((link) => (
+                <Button key={link.href} href={link.href} primary={link.primary}>{link.label}</Button>
+              ))}
+            </Reveal>
+          </div>
+          <div className="ab-models-stage">
+            <HomeModelVideo video={UNIFIED_FILM} />
+            <p className="ab-fine" style={{ marginTop: 12 }}>
+              45-second film covering both models, release gates, 26x GPU speedup, and the $21.51 RunPod bill.
+            </p>
+          </div>
         </div>
-
-        <Reveal delay={160} className="ab-actions">
-          <a className="ab-btn is-primary" href="/models/">
-            <span>Open full Models Spotlight (Hermione &amp; Hedwig)</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </a>
-        </Reveal>
       </div>
     </section>
   );

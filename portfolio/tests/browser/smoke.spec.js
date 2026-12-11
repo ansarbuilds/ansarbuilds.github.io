@@ -200,26 +200,27 @@ test('the command palette lists every project, works by keyboard and gives focus
   await expect(page).toHaveURL(/\/work\/saywhen\/$/);
 });
 
-test('the models spotlight opens from home, filters Hermione and Hedwig, and works under reduced motion', async ({ page }) => {
+test('the models spotlight opens from home, switches Hermione and Hedwig, and works under reduced motion', async ({ page }) => {
   await page.addInitScript(seen, INTRO_KEY);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('#models .ab-model-tile')).toHaveCount(2);
+  await expect(page.locator('#models .ab-models-card')).toHaveCount(1);
+  await expect(page.locator('#models').getByRole('button', { name: /Play film/i })).toBeVisible();
   await page.evaluate(() => { window.__sameDocument = true; });
   await page.locator('#models a[href="/models/"]').click();
   await expect(page).toHaveURL(/\/models\/$/);
   expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Two Models');
 
-  // Filter to Hedwig (3 checkpoints, 1 deep-dive card).
-  await page.getByRole('button', { name: /Hedwig \(3\)/ }).click();
-  await expect(page.locator('#comparison-matrix tbody tr')).toHaveCount(3);
-  await expect(page.locator('.ms-deep-grid > article')).toHaveCount(1);
-
-  // Switch Hedwig to its 26x speed race chart.
+  // Switch unified inspector to Hedwig and check its 26x speed race chart.
+  await page.getByRole('button', { name: /Hedwig \(13\.8M/ }).click();
   const hedwigCard = page.locator('#deep-hedwig');
   await hedwigCard.getByRole('button', { name: 'M4 Air vs RunPod 26x Speed Race' }).click();
   await expect(hedwigCard.getByText('RunPod RTX A5000 ($0.10 · $0.28/hr)')).toBeVisible();
+
+  // Filter checkpoint matrix to Hedwig (3 checkpoints).
+  await page.getByRole('button', { name: /Hedwig \(3\)/ }).click();
+  await expect(page.locator('#comparison-matrix tbody tr')).toHaveCount(3);
 
   // No link on the spotlight points to a private GitHub repository.
   const hrefs = await page.locator('main a[href*="github.com/ansarbuilds/"]').evaluateAll((nodes) => nodes.map((n) => n.href));

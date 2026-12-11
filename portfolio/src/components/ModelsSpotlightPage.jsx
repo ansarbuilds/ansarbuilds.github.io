@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUpRight, Lock, Play } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Play } from "lucide-react";
 import {
   COMPARISON_MATRIX,
   COST_LEDGER_SUMMARY,
@@ -7,15 +7,12 @@ import {
   MATRIX_FILTERS,
   SPOTLIGHT_HERO,
   TECHNICAL_ESSAYS,
+  UNIFIED_FILM,
 } from "../data/modelsSpotlight";
 import { isPublicLink } from "../data/site";
-import { Button, Reveal } from "./bits";
+import { Button } from "./bits";
 import "./ModelsSpotlightPage.css";
 
-/* ============================================================
-   Kahn's longest-path DAG layout & downstream impact chain,
-   adapted from DataLineageExplorer.jsx for Hermione & Hedwig.
-   ============================================================ */
 function computeLineageLayout(nodes, edges) {
   const forward = new Map(nodes.map((n) => [n.id, []]));
   const reverse = new Map(nodes.map((n) => [n.id, []]));
@@ -51,7 +48,7 @@ function computeLineageLayout(nodes, edges) {
   const botCols = sortedCols.slice(splitAt);
 
   const W = 520;
-  const nodeW = 136;
+  const nodeW = 144;
   const nodeH = 30;
   const positions = new Map();
 
@@ -60,20 +57,15 @@ function computeLineageLayout(nodes, edges) {
       const group = columns.get(col);
       const span = Math.max(1, cols.length - 1);
       const x = cols.length === 1 ? (W - nodeW) / 2 : padX + colIdx * ((W - padX * 2 - nodeW) / span);
-      group.forEach((node, rowIdx) => {
-        const yOffset = group.length > 1 ? (rowIdx - (group.length - 1) / 2) * 38 : 0;
-        positions.set(node.id, { x, y: baseY + yOffset });
+      group.forEach((node) => {
+        positions.set(node.id, { x, y: baseY });
       });
     });
   };
 
-  const topY = 18;
-  const botY = 92;
-  placeRow(topCols, topY, 16);
-  if (botCols.length) placeRow(botCols, botY, 36);
-
-  const height = botCols.length ? botY + nodeH + 18 : topY + nodeH + 26;
-  return { positions, forward, reverse, width: W, height, nodeW, nodeH };
+  placeRow(topCols, 18, 16);
+  if (botCols.length) placeRow(botCols, 92, 42);
+  return { positions, forward, reverse, width: W, height: 142, nodeW, nodeH };
 }
 
 function traceDownstream(startId, forward) {
@@ -148,13 +140,7 @@ function ModelLineageDag({ modelName, lineage }) {
               const midY = (a.y + nodeH + b.y) / 2;
               d = `M ${a.x + nodeW / 2} ${a.y + nodeH} L ${a.x + nodeW / 2} ${midY} L ${b.x + nodeW / 2} ${midY} L ${b.x + nodeW / 2} ${b.y}`;
             }
-            return (
-              <path
-                key={key}
-                d={d}
-                className={`ms-lineage-edge ${isHot ? "is-hot" : ""} ${isDim ? "is-dim" : ""}`}
-              />
-            );
+            return <path key={key} d={d} className={`ms-lineage-edge ${isHot ? "is-hot" : ""} ${isDim ? "is-dim" : ""}`} />;
           })}
 
           {lineage.nodes.map((node) => {
@@ -182,9 +168,7 @@ function ModelLineageDag({ modelName, lineage }) {
                 <rect x={pos.x} y={pos.y} width={nodeW} height={nodeH} rx={5} />
                 <circle cx={pos.x} cy={pos.y + nodeH / 2} r={2.2} fill="var(--ms-accent)" />
                 <circle cx={pos.x + nodeW} cy={pos.y + nodeH / 2} r={2.2} fill="var(--ms-accent)" />
-                <text x={pos.x + nodeW / 2} y={pos.y + 18.5}>
-                  {node.label}
-                </text>
+                <text x={pos.x + nodeW / 2} y={pos.y + 18.5}>{node.label}</text>
               </g>
             );
           })}
@@ -200,91 +184,27 @@ function ModelLineageDag({ modelName, lineage }) {
   );
 }
 
-function ModelCharts({ model }) {
-  const [tabId, setTabId] = useState(model.chartTabs[0].id);
-  const current = model.chartTabs.find((t) => t.id === tabId) || model.chartTabs[0];
-
-  return (
-    <div className="ms-chart-box">
-      {model.chartTabs.length > 1 && (
-        <div className="ms-chart-tabs" role="group" aria-label={`${model.name} chart views`}>
-          {model.chartTabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className="ms-chart-tab"
-              aria-pressed={current.id === tab.id}
-              onClick={() => setTabId(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <p className="ms-chart-caption">{current.caption}</p>
-
-      <div className="ms-bars">
-        {current.series.map((row) => {
-          const ratio = Math.max(0.015, Math.min(1, row.value / current.max));
-          return (
-            <div key={row.label} className="ms-bar-item">
-              <div className="ms-bar-head">
-                <span>{row.label}</span>
-                <span className="ms-bar-val">
-                  {row.value}
-                  {current.unit}
-                </span>
-              </div>
-              <div className="ms-bar-track">
-                <div
-                  className={`ms-bar-fill ms-bar-fill--${row.tone || "accent"}`}
-                  style={{ "--bar-scale": ratio.toFixed(4) }}
-                />
-                {current.gate && (
-                  <span
-                    className="ms-bar-gate"
-                    style={{ left: `${(current.gate.value / current.max) * 100}%` }}
-                    title={current.gate.label}
-                  />
-                )}
-              </div>
-              <div className="ms-bar-detail">{row.detail}</div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function ModelVideoPreview({ model }) {
+function UnifiedCinemaHero() {
   const [playing, setPlaying] = useState(false);
-  const [clip, setClip] = useState("primary");
-  const { video } = model;
-  const src = clip === "secondary" && video.secondarySrc ? video.secondarySrc : video.src;
-  const poster = clip === "secondary" && video.secondaryPoster ? video.secondaryPoster : video.poster;
-  const title = clip === "secondary" && video.secondaryLabel ? video.secondaryLabel : video.title;
-
   return (
-    <div className="ms-film-frame">
+    <div className="ms-film-frame" style={{ marginTop: 32 }}>
       <div className="ms-video-box">
         {playing ? (
-          <video key={src} src={src} poster={poster} controls autoPlay playsInline preload="metadata" />
+          <video src={UNIFIED_FILM.src} poster={UNIFIED_FILM.poster} controls autoPlay playsInline preload="metadata" />
         ) : (
           <>
-            <img className="ms-video-poster" src={poster} alt={title} loading="lazy" decoding="async" />
+            <img className="ms-video-poster" src={UNIFIED_FILM.poster} alt={UNIFIED_FILM.title} loading="eager" decoding="async" />
             <div className="ms-video-poster-scrim">
-              <span className="ms-video-badge">FILM · {video.duration}</span>
+              <span className="ms-video-badge">SPOTLIGHT FILM · {UNIFIED_FILM.duration} · SOUND ON</span>
               <div className="ms-video-controls-bar">
-                <span style={{ font: "500 12px/1.4 var(--mono)", color: "#f4f4f5" }}>{title}</span>
+                <span style={{ font: "500 13px/1.4 var(--mono)", color: "#f4f4f5" }}>{UNIFIED_FILM.title}</span>
                 <button
                   type="button"
                   className="ms-play-trigger"
                   onClick={() => setPlaying(true)}
-                  aria-label={`Play ${title}`}
+                  aria-label="Play film: Hermione AI and Hedwig spotlight"
                 >
-                  <Play size={13} aria-hidden="true" />
+                  <Play size={14} aria-hidden="true" />
                   <span>Play film</span>
                 </button>
               </div>
@@ -292,52 +212,6 @@ function ModelVideoPreview({ model }) {
           </>
         )}
       </div>
-      {video.secondarySrc && (
-        <div className="ms-clip-switcher" role="group" aria-label={`${model.name} video clips`}>
-          <button
-            type="button"
-            className="ms-clip-btn"
-            aria-pressed={clip === "primary"}
-            onClick={() => {
-              setClip("primary");
-              setPlaying(false);
-            }}
-          >
-            1. {video.title}
-          </button>
-          <button
-            type="button"
-            className="ms-clip-btn"
-            aria-pressed={clip === "secondary"}
-            onClick={() => {
-              setClip("secondary");
-              setPlaying(false);
-            }}
-          >
-            2. {video.secondaryLabel}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function CardLinks({ links }) {
-  const safeLinks = (links || []).filter((l) => l.locked || isPublicLink(l.href));
-  return (
-    <div className="ms-card-links">
-      {safeLinks.map((link) =>
-        link.locked ? (
-          <span className="ab-btn is-locked" key={link.label}>
-            <Lock size={14} aria-hidden="true" />
-            <span>{link.label}</span>
-          </span>
-        ) : (
-          <Button key={link.label} href={link.href} primary={link.primary}>
-            {link.label}
-          </Button>
-        )
-      )}
     </div>
   );
 }
@@ -351,7 +225,7 @@ const GATE_BARS = [
   { label: "Hed 287M", val: 98.3, pass: true },
 ];
 
-function ReleaseGateAside() {
+function ReleaseGatePanel() {
   const W = 460;
   const H = 208;
   const topY = 18;
@@ -364,14 +238,14 @@ function ReleaseGateAside() {
   return (
     <aside className="ms-aside" aria-labelledby="release-gate-title">
       <div>
-        <p className="ms-kicker">RELEASE GATE DISCIPLINE</p>
+        <p className="ms-kicker">UNIFIED RELEASE GATE</p>
         <h2 id="release-gate-title" className="ms-aside-title">
           Every Shipped Checkpoint Cleared Its Held-Out Gate
         </h2>
         <p className="ms-aside-body">
-          Hermione AI requires 85% exact match on 240 unseen multi-tool requests: both 2B v2 models cleared at 95.8%
-          and 96.7%, while Qwen3-4B scored 74.8% and was held back automatically. Hedwig climbed from 92.5% DPO
-          win-rate on a MacBook Air ($0) to 98.3% at 286.7M on a single RTX 4090 ($1.70).
+          Hermione AI requires 85% exact match on 240 unseen workspace requests: both 2B v2 models cleared at 95.8% and
+          96.7%, while Qwen3-4B scored 74.8% and was held back automatically. Hedwig climbed from 92.5% DPO win-rate on
+          a MacBook Air ($0) to 98.3% at 286.7M on one RTX 4090 ($1.70).
         </p>
       </div>
       <div>
@@ -392,51 +266,20 @@ function ReleaseGateAside() {
               </g>
             );
           })}
-
-          <line
-            x1="10"
-            y1={gateY}
-            x2="414"
-            y2={gateY}
-            stroke="var(--ms-accent)"
-            strokeWidth="1.4"
-            strokeDasharray="5 4"
-          />
+          <line x1="10" y1={gateY} x2="414" y2={gateY} stroke="var(--ms-accent)" strokeWidth="1.4" strokeDasharray="5 4" />
           <text x="14" y={gateY - 5} fontSize="9.5" fontFamily="var(--mono)" fill="var(--ms-accent-ink)">
             85% RELEASE GATE
           </text>
-
           {GATE_BARS.map((b, i) => {
             const h = ((b.val - minV) / (maxV - minV)) * chartH;
             const x = 22 + i * 66;
             return (
               <g key={b.label}>
-                <rect
-                  x={x}
-                  y={botY - h}
-                  width="36"
-                  height={h}
-                  rx="4"
-                  fill={b.pass ? "var(--ms-accent)" : "var(--ms-bar-muted)"}
-                />
-                <text
-                  x={x + 18}
-                  y={botY - h - 6}
-                  textAnchor="middle"
-                  fontSize="9.5"
-                  fontFamily="var(--mono)"
-                  fill="var(--ms-ink)"
-                >
+                <rect x={x} y={botY - h} width="36" height={h} rx="4" fill={b.pass ? "var(--ms-accent)" : "var(--ms-bar-muted)"} />
+                <text x={x + 18} y={botY - h - 6} textAnchor="middle" fontSize="9.5" fontFamily="var(--mono)" fill="var(--ms-ink)">
                   {b.val}%
                 </text>
-                <text
-                  x={x + 18}
-                  y={botY + 16}
-                  textAnchor="middle"
-                  fontSize="8.5"
-                  fontFamily="var(--mono)"
-                  fill="var(--ms-ink-muted)"
-                >
+                <text x={x + 18} y={botY + 16} textAnchor="middle" fontSize="8.5" fontFamily="var(--mono)" fill="var(--ms-ink-muted)">
                   {b.label}
                 </text>
               </g>
@@ -450,16 +293,21 @@ function ReleaseGateAside() {
 
 export default function ModelsSpotlightPage() {
   const [filter, setFilter] = useState("all");
+  const [activeModelId, setActiveModelId] = useState("hermione");
+  const [chartIdx, setChartIdx] = useState(0);
 
   const visibleRows = useMemo(
     () => (filter === "all" ? COMPARISON_MATRIX : COMPARISON_MATRIX.filter((r) => r.family === filter)),
     [filter]
   );
 
-  const visibleDeepDives = useMemo(
-    () => (filter === "all" ? DEEP_DIVE_MODELS : DEEP_DIVE_MODELS.filter((m) => m.family === filter)),
-    [filter]
-  );
+  const activeModel = DEEP_DIVE_MODELS.find((m) => m.id === activeModelId) || DEEP_DIVE_MODELS[0];
+  const currentChart = activeModel.chartTabs[chartIdx] || activeModel.chartTabs[0];
+
+  const selectModel = (id) => {
+    setActiveModelId(id);
+    setChartIdx(0);
+  };
 
   return (
     <div className="ms-page">
@@ -477,23 +325,10 @@ export default function ModelsSpotlightPage() {
           <div className="ms-hero-main">
             <div className="ms-hero-copy">
               <h1 className="ms-hero-title">
-                <span className="ms-hero-line">
-                  <span>{SPOTLIGHT_HERO.titleLines[0]}</span>
-                </span>
-                <span className="ms-hero-line">
-                  <span className="ms-accent-word">{SPOTLIGHT_HERO.titleLines[1]}</span>
-                </span>
+                <span className="ms-hero-line"><span>{SPOTLIGHT_HERO.titleLines[0]}</span></span>
+                <span className="ms-hero-line"><span className="ms-accent-word">{SPOTLIGHT_HERO.titleLines[1]}</span></span>
               </h1>
               <p className="ms-hero-lede">{SPOTLIGHT_HERO.lede}</p>
-              <div className="ms-hero-actions">
-                <a className="ab-btn is-primary" href="#deep-dives">
-                  <span>Explore Hermione &amp; Hedwig</span>
-                  <ArrowDown size={15} aria-hidden="true" />
-                </a>
-                <a className="ab-btn" href="#cost-ledger">
-                  <span>Real GPU &amp; $0 Mac costs</span>
-                </a>
-              </div>
             </div>
 
             <div className="ms-hero-ledger" aria-label="Verified compute ledger">
@@ -507,18 +342,7 @@ export default function ModelsSpotlightPage() {
             </div>
           </div>
 
-          <div className="ms-counters-row">
-            {SPOTLIGHT_HERO.counters.map((c) => (
-              <div key={c.label}>
-                <div className="ms-counter-val">{c.value}</div>
-                <div className="ms-counter-lbl">{c.label}</div>
-              </div>
-            ))}
-            <div>
-              <div className="ms-counter-val">26x</div>
-              <div className="ms-counter-lbl">RunPod GPU speedup vs fanless M4 Air</div>
-            </div>
-          </div>
+          <UnifiedCinemaHero />
         </div>
       </header>
 
@@ -527,21 +351,119 @@ export default function ModelsSpotlightPage() {
           <div className="ms-hairline-rail ms-hairline-rail--left" aria-hidden="true" />
           <div className="ms-hairline-rail ms-hairline-rail--right" aria-hidden="true" />
 
-          <section id="comparison-matrix" className="ms-section" aria-labelledby="matrix-heading">
+          {/* 01 · UNIFIED INTERACTIVE INSPECTOR (HERMIONE AI <-> HEDWIG) */}
+          <section id="deep-dives" className="ms-section" aria-labelledby="inspector-heading">
             <div className="ms-section-head">
               <div>
-                <p className="ms-kicker">01 · Side-by-Side Comparison Matrix</p>
-                <h2 id="matrix-heading" className="ms-section-title">
-                  Every shipped Hermione AI and Hedwig checkpoint in one table.
+                <p className="ms-kicker">01 · Unified Model Inspector</p>
+                <h2 id="inspector-heading" className="ms-section-title">
+                  Switch between Hermione AI and Hedwig in one workspace.
                 </h2>
                 <p className="ms-section-sub">
-                  Filter by model family or select a checkpoint to jump to its architecture, benchmarks, lineage graph
-                  and cost ledger.
+                  Inspect why each model was built, trace every stage of its data-to-runtime lineage, and explore the
+                  verified benchmark charts.
                 </p>
               </div>
             </div>
 
-            <div className="ms-filter-bar" role="group" aria-label="Filter models">
+            <div className="ms-filter-bar" role="group" aria-label="Select model to inspect">
+              {DEEP_DIVE_MODELS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="ms-filter-btn"
+                  aria-pressed={activeModel.id === m.id}
+                  onClick={() => selectModel(m.id)}
+                >
+                  {m.name} ({m.metaRight})
+                </button>
+              ))}
+            </div>
+
+            <article className="ms-card" id={`deep-${activeModel.id}`}>
+              <div className="ms-card-top">
+                <span className="ms-card-tag">{activeModel.tag}</span>
+                <span className="ms-card-meta">{activeModel.metaRight}</span>
+              </div>
+              <h3 className="ms-card-title">{activeModel.name}</h3>
+              <p className="ms-card-status">{activeModel.status}</p>
+              <p className="ms-card-desc">{activeModel.summary}</p>
+
+              <p className="ms-subkicker">Why I built it</p>
+              <p className="ms-why">{activeModel.why}</p>
+
+              <p className="ms-subkicker">Architecture &amp; data lineage (click or hover a stage)</p>
+              <ModelLineageDag key={activeModel.id} modelName={activeModel.name} lineage={activeModel.lineage} />
+
+              <p className="ms-subkicker">Verified benchmarks</p>
+              <div className="ms-chart-box">
+                <div className="ms-chart-tabs" role="group" aria-label={`${activeModel.name} chart views`}>
+                  {activeModel.chartTabs.map((tab, idx) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className="ms-chart-tab"
+                      aria-pressed={chartIdx === idx}
+                      onClick={() => setChartIdx(idx)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="ms-chart-caption">{currentChart.caption}</p>
+                <div className="ms-bars">
+                  {currentChart.series.map((row) => {
+                    const ratio = Math.max(0.015, Math.min(1, row.value / currentChart.max));
+                    return (
+                      <div key={row.label} className="ms-bar-item">
+                        <div className="ms-bar-head">
+                          <span>{row.label}</span>
+                          <span className="ms-bar-val">
+                            {row.value}
+                            {currentChart.unit}
+                          </span>
+                        </div>
+                        <div className="ms-bar-track">
+                          <div className={`ms-bar-fill ms-bar-fill--${row.tone || "accent"}`} style={{ "--bar-scale": ratio.toFixed(4) }} />
+                          {currentChart.gate && (
+                            <span className="ms-bar-gate" style={{ left: `${(currentChart.gate.value / currentChart.max) * 100}%` }} title={currentChart.gate.label} />
+                          )}
+                        </div>
+                        <div className="ms-bar-detail">{row.detail}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="ms-cost-block" aria-label={`${activeModel.name} cost breakdown`}>
+                <div className="ms-cost-row"><span>Local $0 Mac runs</span><strong>{activeModel.costs.local}</strong></div>
+                <div className="ms-cost-row"><span>RunPod GPU spend</span><strong>{activeModel.costs.cloud}</strong></div>
+                <div className="ms-cost-row"><span>Ongoing inference</span><strong>{activeModel.costs.inference}</strong></div>
+              </div>
+
+              <div className="ms-card-links">
+                {activeModel.links.filter((l) => isPublicLink(l.href)).map((link) => (
+                  <Button key={link.label} href={link.href} primary={link.primary}>{link.label}</Button>
+                ))}
+              </div>
+            </article>
+          </section>
+
+          <ReleaseGatePanel />
+
+          {/* 02 · SIDE-BY-SIDE CHECKPOINT MATRIX */}
+          <section id="comparison-matrix" className="ms-section" aria-labelledby="matrix-heading">
+            <div className="ms-section-head">
+              <div>
+                <p className="ms-kicker">02 · All Five Shipped Checkpoints</p>
+                <h2 id="matrix-heading" className="ms-section-title">
+                  Hermione AI and Hedwig side by side.
+                </h2>
+              </div>
+            </div>
+
+            <div className="ms-filter-bar" role="group" aria-label="Filter checkpoints">
               {MATRIX_FILTERS.map((f) => (
                 <button
                   key={f.id}
@@ -572,24 +494,14 @@ export default function ModelsSpotlightPage() {
                   {visibleRows.map((row) => (
                     <tr key={row.id}>
                       <td data-label="Checkpoint">
-                        <a className="ms-matrix-name" href={row.anchor}>
-                          <span>{row.name}</span>
-                        </a>
-                        <div>
-                          <span className="ms-matrix-badge">{row.status}</span>
-                        </div>
+                        <strong style={{ color: "var(--ms-ink)" }}>{row.name}</strong>
+                        <div><span className="ms-matrix-badge">{row.status}</span></div>
                       </td>
                       <td data-label="Why It Exists">{row.purpose}</td>
-                      <td data-label="Architecture & Size" className="ms-mono-cell">
-                        {row.architecture}
-                      </td>
+                      <td data-label="Architecture & Size" className="ms-mono-cell">{row.architecture}</td>
                       <td data-label="Training Method">{row.method}</td>
-                      <td data-label="Runtime" className="ms-mono-cell">
-                        {row.runtime}
-                      </td>
-                      <td data-label="Verified Benchmark" className="ms-mono-cell">
-                        <strong>{row.headline}</strong>
-                      </td>
+                      <td data-label="Runtime" className="ms-mono-cell">{row.runtime}</td>
+                      <td data-label="Verified Benchmark" className="ms-mono-cell"><strong>{row.headline}</strong></td>
                       <td data-label="Train + Inference Cost" className="ms-mono-cell">
                         <strong>{row.trainCost}</strong>
                         <div style={{ marginTop: 3 }}>{row.inferCost}</div>
@@ -601,73 +513,14 @@ export default function ModelsSpotlightPage() {
             </div>
           </section>
 
-          <section id="deep-dives" className="ms-section" aria-labelledby="deep-heading">
-            <div className="ms-section-head">
-              <div>
-                <p className="ms-kicker">02 · Deep Dives, Lineage &amp; Interactive Graphs</p>
-                <h2 id="deep-heading" className="ms-section-title">
-                  Why each model exists, how data flows through it, and what the tests say.
-                </h2>
-              </div>
-            </div>
-
-            <div className="ms-deep-grid">
-              {visibleDeepDives.map((model, i) => (
-                <Reveal as="article" key={model.id} id={`deep-${model.id}`} className="ms-card" delay={i * 40}>
-                  <div className="ms-card-top">
-                    <span className="ms-card-tag">{model.tag}</span>
-                    <span className="ms-card-meta">{model.metaRight}</span>
-                  </div>
-
-                  <h3 className="ms-card-title">{model.name}</h3>
-                  <p className="ms-card-status">{model.status}</p>
-                  <p className="ms-card-desc">{model.summary}</p>
-
-                  <ModelVideoPreview model={model} />
-
-                  <p className="ms-subkicker">Why I built it</p>
-                  <p className="ms-why">{model.why}</p>
-
-                  <p className="ms-subkicker">Architecture &amp; data lineage (click or hover a stage)</p>
-                  <ModelLineageDag modelName={model.name} lineage={model.lineage} />
-
-                  <p className="ms-subkicker">Verified benchmarks</p>
-                  <ModelCharts model={model} />
-
-                  <div className="ms-cost-block" aria-label={`${model.name} cost breakdown`}>
-                    <div className="ms-cost-row">
-                      <span>Local $0 Mac runs</span>
-                      <strong>{model.costs.local}</strong>
-                    </div>
-                    <div className="ms-cost-row">
-                      <span>RunPod GPU spend</span>
-                      <strong>{model.costs.cloud}</strong>
-                    </div>
-                    <div className="ms-cost-row">
-                      <span>Ongoing inference</span>
-                      <strong>{model.costs.inference}</strong>
-                    </div>
-                  </div>
-
-                  <CardLinks links={model.links} />
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          <ReleaseGateAside />
-
+          {/* 03 · EXACT COST LEDGER */}
           <section id="cost-ledger" className="ms-section" aria-labelledby="cost-heading">
             <div className="ms-section-head">
               <div>
-                <p className="ms-kicker">03 · Training &amp; Inference Cost Ledger</p>
+                <p className="ms-kicker">03 · Exact Training &amp; Inference Cost Ledger</p>
                 <h2 id="cost-heading" className="ms-section-title">
-                  Rehearse for $0 on Apple Silicon. Rent CUDA by the minute. Run offline free.
+                  $21.51 total RunPod GPU spend. $0.00 ongoing inference.
                 </h2>
-                <p className="ms-section-sub">
-                  Both model families started with $0 local rehearsals on my 16 GB M4 Mac before renting RunPod GPUs by
-                  the minute. Total logged GPU spend across both: $21.51. Ongoing inference: $0.00.
-                </p>
               </div>
             </div>
 
@@ -685,21 +538,11 @@ export default function ModelsSpotlightPage() {
                 <tbody>
                   {COST_LEDGER_SUMMARY.map((row) => (
                     <tr key={row.project}>
-                      <td data-label="Model Family">
-                        <strong style={{ color: "var(--ms-ink)" }}>{row.project}</strong>
-                      </td>
-                      <td data-label="$0 Local M4 Mac Work" className="ms-mono-cell">
-                        {row.macRuns}
-                      </td>
-                      <td data-label="RunPod GPU Pods Used" className="ms-mono-cell">
-                        {row.gpuPods}
-                      </td>
-                      <td data-label="Cloud GPU Bill" className="ms-mono-cell">
-                        <strong>{row.gpuTotal}</strong>
-                      </td>
-                      <td data-label="Ongoing Inference" className="ms-mono-cell">
-                        {row.inference}
-                      </td>
+                      <td data-label="Model Family"><strong style={{ color: "var(--ms-ink)" }}>{row.project}</strong></td>
+                      <td data-label="$0 Local M4 Mac Work" className="ms-mono-cell">{row.macRuns}</td>
+                      <td data-label="RunPod GPU Pods Used" className="ms-mono-cell">{row.gpuPods}</td>
+                      <td data-label="Cloud GPU Bill" className="ms-mono-cell"><strong>{row.gpuTotal}</strong></td>
+                      <td data-label="Ongoing Inference" className="ms-mono-cell">{row.inference}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -707,10 +550,11 @@ export default function ModelsSpotlightPage() {
             </div>
           </section>
 
+          {/* 04 · FIELD NOTES */}
           <section className="ms-section" aria-labelledby="essays-heading">
             <div className="ms-section-head">
               <div>
-                <p className="ms-kicker">04 · Field Notes from Training</p>
+                <p className="ms-kicker">04 · Field Notes</p>
                 <h2 id="essays-heading" className="ms-section-title">
                   Two lessons that shaped both models.
                 </h2>
@@ -725,17 +569,12 @@ export default function ModelsSpotlightPage() {
                     <h3 className="ms-essay-title">{essay.title}</h3>
                     <p className="ms-essay-body">{essay.body}</p>
                     <div style={{ marginTop: 20 }}>
-                      <a
-                        className="ab-text-link"
-                        href={essay.href}
-                        {...(essay.href.endsWith(".html") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      >
+                      <a className="ab-text-link" href={essay.href}>
                         <span>{essay.cta}</span>
                         <ArrowUpRight size={15} aria-hidden="true" />
                       </a>
                     </div>
                   </div>
-
                   <div className="ms-essay-media">
                     <img src={essay.shot} alt={essay.shotAlt} loading="lazy" decoding="async" />
                   </div>

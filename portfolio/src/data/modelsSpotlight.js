@@ -4,6 +4,33 @@
 // from ~/Projects/Hermione and ansarbuilds/hedwig.
 // House style: first person, short sentences, plain words, no em dashes.
 
+export const UNIFIED_FILM = {
+  src: "/p/models/film.mp4",
+  poster: "/p/models/poster.jpg",
+  duration: "00:45",
+  title: "Hermione AI & Hedwig: two local models, $21.51 trained, $0 offline",
+};
+
+export const UNIFIED_SPOTLIGHT = {
+  badge: "Two local models · $21.51 trained · $0 offline",
+  title: "Hermione AI & Hedwig",
+  line: "Two small language models I trained on rented GPUs and run offline on my Mac.",
+  copy: [
+    "Hermione AI is a 2B QLoRA specialist (1.32 GB GGUF) that drives 54 workspace tools offline at 95.8% to 96.7% exact match, up from 42.5% base. A larger 4B run scored 74.8% and was held back automatically by the 85% release gate.",
+    "Hedwig is a 286.7M language model built from random weights in pure PyTorch, climbing from a $0 13.8M MacBook Air run to 98.3% DPO win-rate and 40/40 browser JS parity for $2.45 on RunPod.",
+  ],
+  stats: [
+    ["$21.51", "total verified RunPod GPU spend"],
+    ["96.7% / 98.3%", "exact match & DPO win-rate"],
+    ["$0 / mo", "ongoing local inference"],
+  ],
+  links: [
+    { label: "Explore the full Models Spotlight", href: "/models/", primary: true },
+    { label: "Try Hedwig live", href: "https://huggingface.co/spaces/ansarbuilds/hedwig-demo" },
+    { label: "Hermione models on HF", href: "https://huggingface.co/ansarbuilds/hermione-models" },
+  ],
+};
+
 export const SPOTLIGHT_HERO = {
   kicker: "Models Spotlight · Hermione AI & Hedwig",
   titleLines: ["Two Models,", "Built to Run Local."],
