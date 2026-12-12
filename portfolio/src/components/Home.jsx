@@ -185,7 +185,7 @@ function ModelsSection() {
           <div className="ab-models-stage">
             <HomeModelVideo video={UNIFIED_FILM} />
             <p className="ab-fine" style={{ marginTop: 12 }}>
-              48-second film covering both models, release gates, 26x GPU speedup, and the $21.51 RunPod bill.
+              60-second film covering both models, release gates, 26x GPU speedup, and the $21.51 RunPod bill.
             </p>
           </div>
         </div>
