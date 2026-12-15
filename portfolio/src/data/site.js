@@ -164,5 +164,5 @@ export const HOW_I_WORK = {
 
 export const CONTACT = {
   title: "Say hi.",
-  line: "A question about a project, something you're building, or a role you think I'd fit. I read everything.",
+  line: "A question about a project, something you're building, or an idea worth trading notes on. I read everything.",
 };
