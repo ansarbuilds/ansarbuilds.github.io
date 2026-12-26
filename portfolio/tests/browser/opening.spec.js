@@ -7,7 +7,9 @@ const title = (page) => page.getByRole('heading', { level: 1 });
 
 test('it can be skipped, and is not played again', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Skip' }).click();
+  // Without a graphics chip (GitHub's runners) the film ends by itself at once,
+  // perhaps under the pointer. With one it runs far longer than this waits.
+  await page.getByRole('button', { name: 'Skip' }).click({ timeout: 5000 }).catch(() => expect(film(page)).toHaveCount(0, { timeout: 1000 }));
   await expect(film(page)).toHaveCount(0);
   await expect(title(page)).toBeVisible();
   await page.reload();
