@@ -1,6 +1,6 @@
 // What the site says, and which projects it shows.
 //
-// This file is the home page's single source: the intro, the story, what I
+// This file is the home page's single source: the story, what I
 // am building now, the shipped work and the contact details. Each project's
 // full facts live in projects.js; anything here that is a number comes from
 // that entry or from the project's own repository, so check there before
@@ -30,14 +30,6 @@ export const PERSON = {
   github: "https://github.com/ansarbuilds",
   linkedin: "https://www.linkedin.com/in/kmsmohamedansar/",
 };
-
-// The intro: about seven seconds, once per visit. Who I am, what I build,
-// and what I am working on now. Each beat holds for `ms`.
-export const INTRO_BEATS = [
-  { id: "name", ms: 1700, text: "Mohamed Ansar" },
-  { id: "what", ms: 2300, text: "I build software that runs on your machine, not someone else's." },
-  { id: "now", ms: 2000, text: "Three apps shipped. Building Sirius now." },
-];
 
 export const HERO = {
   kicker: "Mohamed Ansar · Solutions engineer · Canada",

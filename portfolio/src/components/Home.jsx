@@ -1,25 +1,27 @@
-import { useState } from "react";
-import { ArrowDown, ArrowRight, Play } from "lucide-react";
-import { CONTACT, HERO, HOW_I_WORK, NOW, PERSON, SHIPPED, STORY } from "../data/site";
-import { UNIFIED_FILM, UNIFIED_SPOTLIGHT } from "../data/modelsSpotlight";
-import { getProject } from "../data/projectIndex";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Play } from "lucide-react";
+import { CONTACT, HOW_I_WORK, PERSON, STORY } from "../data/site";
+import { DEEP_DIVE_MODELS, UNIFIED_FILM, UNIFIED_SPOTLIGHT } from "../data/modelsSpotlight";
 import TELEMETRY from "../data/telemetry.json";
-import { Button, Chips, CountUp, Device, Reveal, Stats } from "./bits";
+import { Button, Reveal } from "./bits";
+import Machine from "./machine/Machine";
+import SceneIcon from "./machine/SceneIcon";
+import { SCENES } from "./machine/scenes";
+import Universe from "./universe/Universe";
+import Opening, { openingWanted } from "./universe/Opening";
+import { PALETTES } from "./universe/palettes";
+import useSceneNav from "./universe/useSceneNav";
 
-/* The home page, in the order the story is told:
-   hero, who I am, what I'm building now, what I've shipped, more work,
-   how I work, and how to reach me. */
+/* The home page, in the order the story is told: the apps, each in its own
+   world (machine/Machine.jsx), the test results, the models film, where to get
+   each one, who I am, how I work, and how to reach me. One film of seven
+   worlds plays behind all of it (universe/); each section names its world in
+   data-world. */
 
-const projectHref = (slug) => `/work/${slug}/`;
+const ALL = ["home", "offline", ...SCENES.map((s) => s.slug)];
+const EMBLEMS = Object.fromEntries(SCENES.map((s) => [s.slug, [s.icon, s.slug === "hermione" ? 1.22 : 1]]));
 
-// Hermione's numbers come from its own entry, so they always match its page.
-function statsFor(item) {
-  if (item.statsFrom !== "project") return item.stats;
-  const project = getProject(item.slug);
-  return (project?.stats || []).slice(0, 3).map((s) => [s.value, s.short || s.label]);
-}
-
-function Hero({ arriving }) {
+function Telemetry() {
   const numbers = [
     [TELEMETRY.lines.toLocaleString("en-US"), "lines of code committed"],
     [String(TELEMETRY.repos), "repositories"],
@@ -27,40 +29,22 @@ function Hero({ arriving }) {
     ["3", "apps released"],
   ];
   return (
-    <section className={`ab-hero ${arriving ? "is-arriving" : ""}`} id="top" aria-labelledby="hero-title">
-      <div className="ab-wrap">
-        <p className="ab-kicker ab-hero-kicker"><span className="ab-dot" aria-hidden="true" />{HERO.kicker}</p>
-        <h1 id="hero-title" className="ab-hero-title">
-          <span className="sr-only">{PERSON.name}. </span>
-          {HERO.title.map((line, i) => <span className="ab-hero-line" style={{ "--i": i }} key={line}><span>{line}</span></span>)}
-        </h1>
-        <p className="ab-hero-lede">{HERO.lede}</p>
-        <div className="ab-hero-actions">
-          <a className="ab-btn is-primary" href="#shipped"><span>See what I've shipped</span><ArrowDown size={15} aria-hidden="true" /></a>
-          <a className="ab-btn" href="#contact"><span>Say hi</span></a>
-        </div>
-      </div>
-      <div className="ab-wrap ab-hero-foot">
-        <dl className="ab-telemetry">
-          {numbers.map(([value, label]) => (
-            <div key={label}>
-              <dt className="sr-only">{label}</dt>
-              <dd className="ab-telemetry-value"><CountUp value={value} /></dd>
-              <dd className="ab-telemetry-label" aria-hidden="true">{label}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="ab-telemetry-note">Counted across every repository I own, public and private, the same way as <a href={TELEMETRY.source} target="_blank" rel="noopener noreferrer">my GitHub profile</a>. Synced {TELEMETRY.syncedAt}.</p>
-      </div>
-    </section>
+    <div className="ab-wrap ab-numbers">
+      <dl className="ab-telemetry">
+        {numbers.map(([value, label]) => (
+          <div key={label}><dt className="ab-telemetry-label">{label}</dt><dd className="ab-telemetry-value">{value}</dd></div>
+        ))}
+      </dl>
+      <p className="ab-telemetry-note">Counted across every repository I own, public and private, the same way as <a href={TELEMETRY.source} target="_blank" rel="noopener noreferrer">my GitHub profile</a>. Synced {TELEMETRY.syncedAt}.</p>
+    </div>
   );
 }
 
 function Story() {
   return (
-    <section className="ab-section ab-story" id="about" aria-labelledby="story-title">
+    <section className="ab-section ab-story" id="about" data-world="sirius" aria-labelledby="story-title">
       <div className="ab-wrap ab-split">
-        <Reveal className="ab-split-label"><p className="ab-kicker">01 · {STORY.title}</p></Reveal>
+        <Reveal className="ab-split-label"><p className="ab-kicker">{STORY.title}</p></Reveal>
         <div className="ab-story-body">
           <h2 id="story-title" className="sr-only">{STORY.title}</h2>
           {STORY.paragraphs.map((text, i) => <Reveal as="p" key={i} delay={i * 80} className={i === 0 ? "is-lead" : ""}>{text}</Reveal>)}
@@ -70,135 +54,78 @@ function Story() {
   );
 }
 
-function Now() {
+// Exact matches on 240 unseen requests, from the models page's own dataset.
+const RESULTS = DEEP_DIVE_MODELS.find((m) => m.id === "hermione").chartTabs.find((t) => t.id === "exact");
+const ROWS = [["Qwen3.5-2B base", "The same model before training"], ["Hermione 4B", "Larger 4B version, held back"], ["Hermione AI 2B v2", "Hermione AI"], ["Hermione AI + Web", "Hermione AI with web search"]]
+  .map(([match, label]) => ({ label, ...pick(RESULTS.series.find((row) => row.label.startsWith(match))) }));
+function pick({ value }) { return { value }; }
+
+function Results() {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setSeen(true); observer.disconnect(); } }, { threshold: 0.35 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <section className="ab-section ab-now" id="now" aria-labelledby="now-title">
+    <section className="rg" id="results" data-world="hermione" aria-labelledby="results-title">
       <div className="ab-wrap">
-        <Reveal className="ab-section-head">
-          <p className="ab-kicker">03 · Now</p>
-        </Reveal>
-        <div className="ab-now-card">
-          <div className="ab-now-text">
-            <Reveal><p className="ab-live"><span className="ab-live-dot" aria-hidden="true" />{NOW.label} · {NOW.status}</p></Reveal>
-            <Reveal delay={60}><h2 id="now-title" className="ab-title-xl">{NOW.title}</h2></Reveal>
-            <Reveal delay={120}><p className="ab-line">{NOW.line}</p></Reveal>
-            {NOW.copy.map((text, i) => <Reveal as="p" className="ab-copy" delay={160 + i * 60} key={i}>{text}</Reveal>)}
-            <Reveal delay={240}><Stats items={NOW.stats} /></Reveal>
-            <Reveal delay={280} className="ab-actions">
-              {NOW.links.map((link) => <Button key={link.href} href={link.href} primary={link.primary}>{link.label}</Button>)}
-              <a className="ab-text-link" href={projectHref(NOW.slug)}>Read more <ArrowRight size={14} aria-hidden="true" /></a>
-            </Reveal>
-            <p className="ab-fine">{NOW.note}</p>
-          </div>
-          <Device {...NOW.shot} name="shot-sirius" className="ab-now-shot">
-            <img className="ab-now-inset" src={NOW.inset.src} alt={NOW.inset.alt} width={NOW.inset.w} height={NOW.inset.h} loading="lazy" decoding="async" />
-          </Device>
-        </div>
+        <h2 id="results-title">The smaller model won, so it shipped.</h2>
+        <p className="lx-lede">Every Hermione model takes the same kind of test before release: 240 requests it has never seen. Below {RESULTS.gate.value}%, it doesn't ship. The bigger one didn't.</p>
+      <div className={`rg-chart ${seen ? "is-in" : ""}`} ref={ref}>
+        <p className="rg-line" style={{ bottom: `${RESULTS.gate.value}%` }}><span>{RESULTS.gate.value}% to ship</span></p>
+        <ul>{ROWS.map((row, i) => <li key={row.label} className={row.value >= RESULTS.gate.value ? "is-over" : ""} style={{ "--v": `${row.value}%`, "--i": i }}><i /><b>{row.value.toFixed(1)}%</b><span>{row.label}</span></li>)}</ul>
+      </div>
+      <p className="rg-note">Height is the share of requests done exactly right. The web version was tested on its own set of requests, where the untrained model scored 52.1%. These are my own tests.</p>
       </div>
     </section>
-  );
-}
-
-function Spotlight({ item, flip }) {
-  const project = getProject(item.slug);
-  const title = project?.title || item.slug;
-  return (
-    <article className={`ab-spot ${flip ? "is-flipped" : ""}`} id={`shipped-${item.slug}`} aria-labelledby={`spot-${item.slug}`}>
-      <Device {...item.shot} name={`shot-${item.slug}`} className="ab-spot-shot" />
-      <div className="ab-spot-text">
-        <Reveal><p className="ab-kicker"><span className="ab-index">{item.index}</span>{item.tag}</p></Reveal>
-        <Reveal delay={50}><h3 id={`spot-${item.slug}`} className="ab-title-xl"><a href={projectHref(item.slug)}>{title}</a></h3></Reveal>
-        <Reveal delay={100}><p className="ab-line">{item.line}</p></Reveal>
-        <div className="ab-star">
-          {item.star.map((text, i) => <Reveal as="p" delay={140 + i * 50} key={i}>{text}</Reveal>)}
-        </div>
-        <Reveal delay={200}><Stats items={statsFor(item)} /></Reveal>
-        <Reveal delay={240}><Chips items={item.stack} /></Reveal>
-        <Reveal delay={280} className="ab-actions">
-          <a className="ab-btn is-primary" href={projectHref(item.slug)}><span>The full story</span><ArrowRight size={15} aria-hidden="true" /></a>
-        </Reveal>
-      </div>
-    </article>
-  );
-}
-
-function Shipped() {
-  return (
-    <section className="ab-section ab-shipped" id="shipped" aria-labelledby="shipped-title">
-      <div className="ab-wrap">
-        <Reveal className="ab-section-head">
-          <p className="ab-kicker">04 · Shipped</p>
-          <h2 id="shipped-title" className="ab-title-section">Three things I built, finished, and put out in the world.</h2>
-        </Reveal>
-        <div className="ab-spots">
-          {SHIPPED.map((item, i) => <Spotlight item={item} flip={i % 2 === 1} key={item.slug} />)}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HomeModelVideo({ video }) {
-  const [playing, setPlaying] = useState(false);
-  return (
-    <div className="ab-model-film">
-      {playing ? (
-        <video src={video.src} poster={video.poster} controls autoPlay playsInline preload="metadata" />
-      ) : (
-        <>
-          <img src={video.poster} alt={video.title} loading="lazy" decoding="async" />
-          <div className="ab-model-film-scrim">
-            <span className="ab-model-film-tag">Film · {video.duration}</span>
-            <button type="button" className="ab-model-play" onClick={() => setPlaying(true)} aria-label={`Play film: ${video.title}`}>
-              <Play size={14} aria-hidden="true" />
-              <span>Play film</span>
-            </button>
-          </div>
-        </>
-      )}
-    </div>
   );
 }
 
 function ModelsSection() {
+  const [playing, setPlaying] = useState(false);
   return (
-    <section className="ab-section ab-models" id="models" aria-labelledby="models-title">
+    <section className="lx" id="models" data-world="hedwig" aria-labelledby="models-title">
       <div className="ab-wrap">
-        <Reveal className="ab-section-head">
-          <p className="ab-kicker">02 · Models</p>
-        </Reveal>
-        <div className="ab-now-card ab-models-card">
-          <div className="ab-now-text">
-            <Reveal><p className="ab-live"><span className="ab-live-dot" aria-hidden="true" />{UNIFIED_SPOTLIGHT.badge}</p></Reveal>
-            <Reveal delay={60}><h2 id="models-title" className="ab-title-xl">{UNIFIED_SPOTLIGHT.title}</h2></Reveal>
-            <Reveal delay={120}><p className="ab-line">{UNIFIED_SPOTLIGHT.line}</p></Reveal>
-            {UNIFIED_SPOTLIGHT.copy.map((text, i) => (
-              <Reveal as="p" className="ab-copy" delay={160 + i * 60} key={i}>{text}</Reveal>
-            ))}
-            <Reveal delay={240}><Stats items={UNIFIED_SPOTLIGHT.stats} /></Reveal>
-            <Reveal delay={280} className="ab-actions">
-              {UNIFIED_SPOTLIGHT.links.map((link) => (
-                <Button key={link.href} href={link.href} primary={link.primary}>{link.label}</Button>
-              ))}
-            </Reveal>
-          </div>
-          <div className="ab-models-stage">
-            <HomeModelVideo video={UNIFIED_FILM} />
-            <p className="ab-fine" style={{ marginTop: 12 }}>
-              60-second film covering both models, release gates, 26x GPU speedup, and the $21.51 RunPod bill.
-            </p>
-          </div>
+        <h2 id="models-title">Two models, trained for {UNIFIED_SPOTLIGHT.stats[0][0]}.</h2>
+        <p className="lx-lede">Hermione AI is a small model taught to run an app. Hedwig is one I built from nothing. Both run offline, and this is how they were made.</p>
+        <div className="lx-film">
+          {playing
+            ? <video src={UNIFIED_FILM.src} poster={UNIFIED_FILM.poster} controls autoPlay playsInline />
+            : <><img src={UNIFIED_FILM.poster} alt="" loading="lazy" decoding="async" /><button type="button" className="lx-play" onClick={() => setPlaying(true)}><Play size={16} aria-hidden="true" />Play film<span className="sr-only">: {UNIFIED_FILM.title}</span> (1 min)</button></>}
         </div>
+        <div className="lx-links">{UNIFIED_SPOTLIGHT.links.map((link) => <Button key={link.href} href={link.href} primary={link.primary}>{link.label}</Button>)}</div>
       </div>
+    </section>
+  );
+}
+
+function GetThem({ onPoint }) {
+  return (
+    <section className="lx" id="get" data-world="haloscript" aria-labelledby="get-title">
+      <div className="ab-wrap">
+        <h2 id="get-title">Put one on your own machine.</h2>
+      </div>
+      <ul className="pn" onPointerLeave={() => onPoint(null)} onBlur={() => onPoint(null)}>
+        {SCENES.map((s) => (
+          <li key={s.slug} onPointerEnter={(event) => { if (event.pointerType !== "touch") onPoint(s.slug); }} onFocus={() => onPoint(s.slug)}>
+            <span className="mx-line-icon"><SceneIcon scene={s} /></span>
+            <h3><a href={`/work/${s.slug}/`}>{s.name}</a></h3>
+            <p><span>{s.get.on}</span><span>{s.get.state}</span></p>
+            <Button href={s.get.href}>{s.get.label}</Button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 function HowIWork() {
   return (
-    <section className="ab-section ab-how" id="how" aria-labelledby="how-title">
+    <section className="ab-section ab-how" id="how" data-world="offline" aria-labelledby="how-title">
       <div className="ab-wrap ab-split">
-        <Reveal className="ab-split-label"><p className="ab-kicker">05 · {HOW_I_WORK.title}</p><h2 id="how-title" className="sr-only">{HOW_I_WORK.title}</h2></Reveal>
+        <Reveal className="ab-split-label"><p className="ab-kicker">{HOW_I_WORK.title}</p><h2 id="how-title" className="sr-only">{HOW_I_WORK.title}</h2></Reveal>
         <div>
           <ol className="ab-principles">
             {HOW_I_WORK.points.map(([lead, text], i) => (
@@ -214,11 +141,14 @@ function HowIWork() {
   );
 }
 
-function Contact() {
+// What the film says as it ends (universe/story.js).
+const ENDING = { fleet: "Then everything I built went back for it.", free: "What it kept is yours again." };
+function Contact({ line }) {
   return (
-    <section className="ab-section ab-contact" id="contact" aria-labelledby="contact-title">
+    <section className="ab-section ab-contact is-place" id="contact" data-world="home" aria-labelledby="contact-title">
+      {line && <p key={line} className="op-end" aria-hidden="true">{line}</p>}
       <div className="ab-wrap">
-        <Reveal><p className="ab-kicker">06 · Contact</p></Reveal>
+        <Reveal><p className="ab-kicker">Contact</p></Reveal>
         <Reveal delay={60}><h2 id="contact-title" className="ab-contact-title">{CONTACT.title}</h2></Reveal>
         <Reveal delay={120}><p className="ab-line">{CONTACT.line}</p></Reveal>
         <Reveal delay={160}><a className="ab-email" href={`mailto:${PERSON.email}`}>{PERSON.email}</a></Reveal>
@@ -231,16 +161,51 @@ function Contact() {
   );
 }
 
-export default function Home({ arriving = false }) {
+export default function Home() {
+  const root = useRef(null);
+  const stage = useRef(null);
+  const [here, setHere] = useState("home");
+  const [emblem, setEmblem] = useState(null);
+  const [pointed, setPointed] = useState(null);
+  // The opening: "auto", "asked", or over. `shot` is the one on screen.
+  const [opening, setOpening] = useState(() => (openingWanted() ? "auto" : false));
+  const [shot, setShot] = useState(null);
+  const [still, setStill] = useState(false);
+  const [finale, setFinale] = useState(false);
+  // Title cards of the ending, over the contact section.
+  const [line, setLine] = useState(null);
+  const onCue = useCallback((name) => { if (name === "fleet" || name === "free" || name === "clear") setLine(ENDING[name] || null); else if (name === "end" || name === "none") { setOpening(false); setShot(null); if (name === "none") setStill(true); } else setShot(name); }, []);
+  const onSkip = useCallback(() => { setOpening(false); setShot(null); }, []);
+  const world = pointed || here;
+
+  // The section across the middle of the window picks the world.
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        const el = entry.target, { world: name, emblem: crest } = el.dataset, same = (other) => (other?.dataset?.world === name ? other : el);
+        setHere(name); setPointed(null); setEmblem(crest || null); setFinale(el.id === "contact"); if (el.id !== "contact") setLine(null);
+        stage.current = [same(el.previousElementSibling), same(el.nextElementSibling)];
+      }
+    }, { rootMargin: "-55% 0px -44% 0px" });
+    root.current.querySelectorAll("[data-world]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const scene = useMemo(() => ({ slug: world, bg: PALETTES[world].bg, accent: PALETTES[world].accent, ink: "#ffffff" }), [world]);
+  useSceneNav(root, scene);
   return (
-    <>
-      <Hero arriving={arriving} />
-      <Story />
+    <div className="uv" ref={root}>
+      <Universe world={world} all={ALL} emblem={pointed ? null : emblem} emblems={EMBLEMS} stage={stage} story finale={finale} opening={opening} onCue={onCue} />
+      {opening && <Opening shot={shot} onSkip={onSkip} />}
+      <Machine onOpening={still ? null : () => setOpening("asked")} />
+
+      <Results />
       <ModelsSection />
-      <Now />
-      <Shipped />
+      <GetThem onPoint={setPointed} />
+      <Story />
+      <Telemetry />
       <HowIWork />
-      <Contact />
-    </>
+      <Contact line={line} />
+    </div>
   );
 }

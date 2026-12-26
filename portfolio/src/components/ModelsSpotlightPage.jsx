@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Filmed from "./universe/Filmed";
 import { ArrowLeft, ArrowUpRight, Play } from "lucide-react";
 import {
   COMPARISON_MATRIX,
@@ -310,6 +311,7 @@ export default function ModelsSpotlightPage() {
   };
 
   return (
+    <Filmed world={activeModelId === "hedwig" ? "hedwig" : "hermione"}>
     <div className="ms-page">
       <header className="ms-hero">
         <div className="ms-hero-inner">
@@ -585,5 +587,6 @@ export default function ModelsSpotlightPage() {
         </div>
       </div>
     </div>
+    </Filmed>
   );
 }

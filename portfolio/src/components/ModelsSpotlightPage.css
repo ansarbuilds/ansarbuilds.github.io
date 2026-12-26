@@ -1,59 +1,37 @@
 /* ============================================================
    Models & Agents Spotlight (/models/)
-   Built from the Juice studio layout direction, mapped to the
-   portfolio's light/dark theme tokens and MOTION.md durations.
+   Built from the Juice studio layout direction, set in the
+   film's palettes (universe/palettes.js) and MOTION.md durations.
    All animations use transform and opacity only.
    ============================================================ */
 
 .ms-page {
-  --ms-bg: #f3f2ee;
-  --ms-bg-elev: #faf9f6;
-  --ms-bg-well: #eae8e1;
-  --ms-bg-cinema: #0b0d13;
-  --ms-ink: #0f1115;
-  --ms-ink-2: #2f3542;
-  --ms-ink-muted: #505666;
-  --ms-hairline: rgba(15, 17, 21, 0.14);
-  --ms-hairline-strong: rgba(15, 17, 21, 0.26);
-  --ms-accent: #1d4ed8;
-  --ms-accent-ink: #1d4ed8;
-  --ms-accent-soft: rgba(29, 78, 216, 0.12);
-  --ms-bar-muted: rgba(15, 17, 21, 0.24);
-  --ms-bar-track: rgba(15, 17, 21, 0.08);
-  --ms-warn: #9a3412;
-  --ms-good: #166534;
-  --ms-tag-bg: #e5e3dc;
-  --ms-tag-ink: #2c313d;
-  --ms-node-face: #f6f5f0;
-  --ms-node-border: rgba(15, 17, 21, 0.38);
-  --ms-node-active: rgba(29, 78, 216, 0.12);
+  /* It always plays inside the film (universe/Filmed.jsx): dark, with the accent
+     of whichever model's world is showing. */
+  --ms-bg: var(--scene-bg);
+  --ms-bg-elev: color-mix(in srgb, var(--scene-bg) 82%, transparent);
+  --ms-bg-well: rgb(255 255 255 / 0.06);
+  --ms-bg-cinema: #05060a;
+  --ms-ink: #f6f6f8;
+  --ms-ink-2: #dcdee6;
+  --ms-ink-muted: #bec2cf;
+  --ms-hairline: rgb(255 255 255 / 0.16);
+  --ms-hairline-strong: rgb(255 255 255 / 0.3);
+  --ms-accent: var(--scene-accent);
+  --ms-accent-ink: var(--scene-accent);
+  --ms-accent-soft: color-mix(in srgb, var(--scene-accent) 16%, transparent);
+  --ms-bar-muted: rgb(255 255 255 / 0.34);
+  --ms-bar-track: rgb(255 255 255 / 0.1);
+  --ms-warn: #fdba74;
+  --ms-good: #6ee7a0;
+  --ms-tag-bg: rgb(255 255 255 / 0.12);
+  --ms-tag-ink: #e3e5ec;
+  --ms-node-face: color-mix(in srgb, var(--scene-bg) 88%, white);
+  --ms-node-border: rgb(255 255 255 / 0.4);
+  --ms-node-active: color-mix(in srgb, var(--scene-accent) 24%, var(--scene-bg));
   color: var(--ms-ink);
   padding-bottom: 72px;
   overflow-x: clip;
-}
-
-:root[data-theme="dark"] .ms-page {
-  --ms-bg: #07080c;
-  --ms-bg-elev: #12131a;
-  --ms-bg-well: #161821;
-  --ms-bg-cinema: #05060a;
-  --ms-ink: #f4f4f5;
-  --ms-ink-2: #c5c8d2;
-  --ms-ink-muted: #969ba8;
-  --ms-hairline: #23252f;
-  --ms-hairline-strong: #323544;
-  --ms-accent: #2f6fe4;
-  --ms-accent-ink: #7da6ff;
-  --ms-accent-soft: rgba(47, 111, 228, 0.18);
-  --ms-bar-muted: #4b4f5c;
-  --ms-bar-track: rgba(255, 255, 255, 0.08);
-  --ms-warn: #fdba74;
-  --ms-good: #4ade80;
-  --ms-tag-bg: #20222c;
-  --ms-tag-ink: #c6c9d4;
-  --ms-node-face: #1b1d27;
-  --ms-node-border: #696e7c;
-  --ms-node-active: #1e2742;
 }
 
 /* ---------- Hero & Compute Ledger ---------- */
@@ -309,7 +287,7 @@
 }
 
 .ms-filter-btn[aria-pressed="true"] {
-  color: #ffffff;
+  color: var(--scene-bg);
   background: var(--ms-accent);
   border-color: var(--ms-accent);
 }
@@ -576,8 +554,8 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: #1d4ed8;
-  color: #ffffff;
+  background: var(--ms-accent);
+  color: var(--scene-bg);
   border: 1px solid #3b82f6;
   font: 500 11.5px/1 var(--mono);
   letter-spacing: 0.05em;
@@ -611,9 +589,9 @@
 }
 
 .ms-clip-btn[aria-pressed="true"] {
-  background: #1d4ed8;
+  background: var(--ms-accent);
   border-color: #3b82f6;
-  color: #ffffff;
+  color: var(--scene-bg);
 }
 
 /* Interactive Motion Previews for Sirius, Padfoot & Local Studies */
@@ -655,9 +633,9 @@
 }
 
 .ms-sim-tab[aria-pressed="true"] {
-  background: #1d4ed8;
+  background: var(--ms-accent);
   border-color: #60a5fa;
-  color: #ffffff;
+  color: var(--scene-bg);
 }
 
 .ms-sim-screen {

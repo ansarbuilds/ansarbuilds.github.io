@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-/* Small pieces the new pages share: scroll reveal, counting numbers, the
+/* Small pieces the new pages share: scroll reveal, the
    tilting screenshot frame and links. */
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,42 +24,6 @@ export function Reveal({ as: Tag = "div", className = "", delay = 0, children, .
     return () => observer.disconnect();
   }, []);
   return <Tag ref={ref} className={`ab-rv ${shown ? "is-in" : ""} ${className}`} style={{ "--d": `${delay}ms` }} {...rest}>{children}</Tag>;
-}
-
-// "896,133" counts up from zero the first time it is seen. Non-numeric
-// parts ("v0.3.0", "~30k", "34/34") are kept and only the first number runs.
-export function CountUp({ value, className = "" }) {
-  const ref = useRef(null);
-  const text = String(value);
-  const match = text.match(/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/);
-  const [shown, setShown] = useState(() => (!match || reducedMotion() || Number(match[2].replace(/,/g, "")) === 0 ? text : null));
-  useEffect(() => {
-    const el = ref.current;
-    if (!match || !el) return undefined;
-    const target = Number(match[2].replace(/,/g, ""));
-    const decimals = (match[2].split(".")[1] || "").length;
-    const grouped = match[2].includes(",");
-    const format = (n) => match[1] + (grouped ? Math.round(n).toLocaleString("en-US") : n.toFixed(decimals)) + match[3];
-    if (reducedMotion() || target === 0 || !("IntersectionObserver" in window)) return undefined;
-    let frame = 0;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const ms = 1300;
-      const step = (now) => {
-        const p = Math.min(1, (now - start) / ms);
-        const eased = 1 - Math.pow(1 - p, 4);
-        setShown(p >= 1 ? text : format(target * eased));
-        if (p < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-    }, { threshold: 0.4 });
-    observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The final value is always in the accessible name, never the counting one.
-  return <span ref={ref} className={`ab-num ${className}`}><span className="sr-only">{text}</span><span aria-hidden="true">{shown ?? match?.[1] + "0" + match?.[3]}</span></span>;
 }
 
 // A screenshot in a frame that leans toward the pointer, with a light that
@@ -124,7 +88,7 @@ export function Stats({ items, className = "" }) {
       {items.map(([value, label]) => (
         <div key={label}>
           <dt className="sr-only">{label}</dt>
-          <dd className="ab-stat-value"><CountUp value={value} /></dd>
+          <dd className="ab-stat-value">{value}</dd>
           <dd className="ab-stat-label" aria-hidden="true">{label}</dd>
         </div>
       ))}

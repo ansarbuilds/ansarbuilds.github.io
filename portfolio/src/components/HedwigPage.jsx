@@ -23,8 +23,8 @@ const DEMO = "https://huggingface.co/spaces/ansarbuilds/hedwig-demo";
 const CODE = "https://github.com/ansarbuilds/hedwig";
 const WEIGHTS = "https://huggingface.co/ansarbuilds/hedwig-300m";
 // The site's cobalt, and the muted ink for second-place bars.
-const COBALT = "#1d4ed8";
-const INK_MUTED = "rgb(17 19 24 / 0.35)";
+const COBALT = "var(--hw-cobalt)";
+const INK_MUTED = "rgb(255 240 220 / 0.34)";
 
 const STATS = [
   ["286.7M", "parameters in the largest model, trained from random numbers"],
@@ -35,8 +35,8 @@ const STATS = [
 
 // color fills each model's disc; ink is the same hue, dark enough to read as text.
 const SIZES = [
-  { name: "Mac Hedwig", knobs: 13.8, cost: "$0.00", where: "MacBook Air M4", color: "#b8bdc9", ink: "#4b5262" },
-  { name: "Cloud Hedwig", knobs: 97.6, cost: "$0.65", where: "1× A40, 66 min", color: "#628cff", ink: "#3563e0" },
+  { name: "Mac Hedwig", knobs: 13.8, cost: "$0.00", where: "MacBook Air M4", color: "rgb(255 240 220 / 0.34)", ink: "var(--hw-dim)" },
+  { name: "Cloud Hedwig", knobs: 97.6, cost: "$0.65", where: "1× A40, 66 min", color: "#c98a45", ink: "#ecb77c" },
   { name: "Flagship Hedwig", knobs: 286.7, cost: "$1.70", where: "1× RTX 4090, 115 min", color: COBALT, ink: COBALT },
 ];
 const disc = (knobs) => Math.sqrt(knobs / 286.7);
@@ -399,7 +399,7 @@ function Showdown() {
           <div key={`${idx}-${size}`} className="hw-page">
             <span className="hw-tag" style={{ color: SIZES[i].ink }}>{size}</span>
             <p>{line}</p>
-            <span className="hw-verdict" style={{ color: status === "ok" ? "#11734b" : status === "no" ? "#b4233c" : "#8a5a10" }}>
+            <span className="hw-verdict" style={{ color: status === "ok" ? "var(--hw-good)" : status === "no" ? "var(--hw-bad)" : "#ffcf8a" }}>
               {status === "ok" ? "✓" : status === "no" ? "✗" : "~"} {verdict}
             </span>
           </div>

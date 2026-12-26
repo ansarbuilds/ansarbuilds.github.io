@@ -6,12 +6,17 @@ The source for [ansarbuilds.dev](https://ansarbuilds.dev). React 19, Vite 8 and 
 
 One page, in this order (`src/components/Home.jsx`, copy in `src/data/site.js`):
 
-1. **Intro** (`Intro.jsx`): about seven seconds, once per visit. Three lines set letter by letter: the name, what I build, what I'm building now. Any key, click, scroll or the Skip button ends it. Never with reduced motion, Save-Data, a 2G connection or a link to a section. `?intro=1` forces it, `?intro=0` turns it off.
-2. **Hero** (`#top`): the claim, and four numbers: lines of code, repositories, commits, apps released.
-3. **Who I am** (`#about`).
-4. **Now** (`#now`): Sirius, the app in progress, with its models' numbers and the live demo.
-5. **Shipped** (`#shipped`): Hermione, saywhen and Haloscript, each told as situation, task, action, result, with numbers, stack and a screenshot that tilts toward the pointer.
-6. **How I work** (`#how`) and **Contact** (`#contact`).
+1. **The apps** (`machine/Machine.jsx`, `#top` to `#hedwig`): the headline, "The Wi-Fi is off", then Hermione, saywhen, Haloscript, Sirius (`#now`) and Hedwig, each in a window that floats in its own world. Scenes are in `machine/scenes.js`; what each app does is in `machine/demos.jsx`. Those are small re-creations, not recordings, except that Hedwig's words and chances are the start of the real run in `data/hedwigRun.js` (a unit test keeps them equal). Each runs once, then stops; Replay runs it again. Phones dock the window under the nav.
+2. **Results** (`#results`): Hermione's release test, from `data/modelsSpotlight.js`.
+3. **Models** (`#models`): the film about Hermione AI and Hedwig.
+4. **Get them** (`#get`): every app, where it runs and where to get it.
+5. **Who I am** (`#about`) and the code numbers, **How I work** (`#how`) and **Contact** (`#contact`).
+
+**The film.** One film plays behind the whole page (`src/components/universe/`): a black hole, a tunnel of code, a city with trains, an ocean of sound, a ringed planet, a galaxy and the inside of a neural network. None of it is video. `worlds.js` holds one WebGL2 shader per world, with its solid 3D machinery, `ship.js` is the craft that leads through all of them, its armour reflecting whichever world it is in, and `flight.js` is where it and its two wingmen fly. `palettes.js` holds one strict palette per world, used by the ship, the film's grade and the page's own colours. `sound.js` makes the sound live (a chord and air per world, engines, portals); it loads and plays only after the visitor turns it on. `engine.js` draws it all with depth of field, light shafts, glow, lens streaks and the portals, and smooths each frame with the ones before it. `emblem.js` builds each app's icon out of about 98,000 grains, which then fuse into one solid slab. `Universe.jsx` runs it. A section picks its world with `data-world`; project pages and `/work/` use the same film, and `Filmed.jsx` puts the models page and Hedwig's page inside it. The film has a story (`story.js`, with its models and explosions in `foes.js`): a colossal machine keeps what everyone makes, three small ships get away from it, hunters follow them through every world, a ship launches from each app's emblem and joins them, and all of them break the machine behind the contact section, which lets go of everything it kept. `Opening.jsx` plays the 19-second opening once a visit at the top of the home page; any scroll, Escape or Skip ends it for good, and a button in the hero plays it again with its score. No shot flashes more than three times a second. The visitor flies the ship: the pointer steers, a click or tap on the background fires and rolls. It loads after the page, stops in a hidden tab, draws up to 2.5 million pixels (ships and emblems at full size, worlds smaller and rebuilt from several frames), lowers its own detail on a slow machine, has a pause button, and holds a still frame for reduced motion or a computer with no graphics chip. Home, `/models/` and `/work/hedwig/` are always dark because of it.
+
+**The modelled crafts.** The lead ship, the colossus and the hunters are built in Blender by the scripts in `models/` (`forge.py` is the kit, `finish.py` the paint and the baking). `blender -b --python models/ship.py -- look` renders stills into `$SHOTS`; `-- bake` writes the shape to `src/components/universe/models/` and the paint as PNGs into `$SHOTS`, which `cwebp` turns into `[kind]-[colour|stuff|normal].webp`, plus a half-size `-small` set for phones. `meshes.js` draws them with their own shadows. They are fetched after the first picture; until then, with data saver on, or if they fail, the simpler ships in `ship.js` and `foes.js` stand in.
+
+`ring.py` (a twelfth of a station) and `city.py` (five towers, a stretch of line, two train cars and a freighter in one file, big pieces first: `order.py`) and `tunnel.py` (two slices of wall and the three rings of a gate) build the worlds themselves. `sets.js` repeats each world's camera and says where every copy stands; while they show, `uBare` tells the shader in `worlds.js` to leave out what they replace.
 
 Each project opens at `/work/<slug>/` (`CaseStudy.jsx`): the short version, numbers with their notes, screens, how it works, what I learned, the stack, then the long version.
 
@@ -25,7 +30,7 @@ Each project opens at `/work/<slug>/` (`CaseStudy.jsx`): the short version, numb
 ## Look and motion
 
 - **Theme.** Light (stone) and dark (obsidian), with cobalt as the one accent. It follows the system until the visitor picks one with the switch in the nav, which is remembered. A script in `index.html` sets it before the first paint. Tokens are at the top of `src/site.css`; `src/lib/theme.test.mjs` holds every text pairing to AA contrast in both themes.
-- **The light field** (`Field.jsx`, `lib/fieldShader.js`) is one full-screen WebGL2 fragment shader: domain-warped noise in cobalt, violet and cyan, thin lines where it folds, a swirl that follows the pointer, grain. It is quiet on the left where text sits and quietens as the page scrolls. It renders at half resolution, stops when the tab is hidden, and draws one still frame for reduced motion. Without WebGL a CSS gradient shows instead.
+- **The light field** (`Field.jsx`, `lib/fieldShader.js`) sits behind every page except home. It is one full-screen WebGL2 fragment shader: domain-warped noise in cobalt, violet and cyan, thin lines where it folds, a swirl that follows the pointer, grain. It is quiet on the left where text sits and quietens as the page scrolls. It renders at half resolution, stops when the tab is hidden, and draws one still frame for reduced motion. Without WebGL a CSS gradient shows instead.
 - **Page changes** use the View Transitions API: a project's screenshot carries over from the home page to its case study.
 - **Scroll reveals** use one IntersectionObserver per element (`bits.jsx`); device frames enter with CSS scroll-driven animations where supported.
 - `MOTION.md` has the older motion rules, still used by the legacy pages.
@@ -34,7 +39,7 @@ Each project opens at `/work/<slug>/` (`CaseStudy.jsx`): the short version, numb
 
 - **Every view has a real URL** (`src/lib/routes.js`). Old hash links (`/#project/saywhen`) still open the right view and are rewritten.
 - **Each URL is a file.** After `vite build`, `scripts/prerender-routes.mjs` writes `dist/work/<slug>/index.html` and the other views with their own title, description, canonical URL, share image and JSON-LD, plus a static version of the page for readers that don't run scripts. It writes `404.html` and the sitemap too.
-- **Budgets.** `npm run check:budget` fails the build past the limits in `scripts/check-budget.mjs`. First-load JS is about 87 kB gzipped.
+- **Budgets.** `npm run check:budget` fails the build past the limits in `scripts/check-budget.mjs`. First-load JS is about 100 kB gzipped.
 - **Project data** for the home page and index comes from `src/data/projectIndex.js`, a generated slim copy of `projects.js`. After editing `projects.js`, run `node scripts/make-project-index.mjs`; a unit test fails if you forget.
 - **Share images.** `PW_CHANNEL=chrome node scripts/make-share-images.mjs [slugs]` draws the site card (`public/og-image.png`) and a card per project at `public/p/<slug>/og.jpg`. saywhen's and Hermione's cards are made separately and left alone.
 
@@ -42,19 +47,21 @@ Each project opens at `/work/<slug>/` (`CaseStudy.jsx`): the short version, numb
 
 ```
 src/
-  data/site.js           home page copy, listed projects, private repos, intro lines
+  data/site.js           home page copy, listed projects, private repos
   data/telemetry.json    synced code numbers (do not edit by hand)
   data/projects.js       every project's full story, stats, stack and links
   components/
     Home.jsx             the home page sections
     CaseStudy.jsx        /work/<slug>/ for listed projects
     ProjectWorkPage.jsx  /work/
-    Intro.jsx, Field.jsx the intro and the light field
-    bits.jsx             reveal, count-up numbers, device frame, buttons
+    machine/             the app windows, their scenes and demos
+    universe/            the film behind the site: worlds, engine, player, modelled crafts
+    Field.jsx            the light field
+    bits.jsx             reveals, device frame, buttons
     ProjectPage.jsx, HedwigPage.jsx, DataLineageExplorer.jsx   older pages
   site.css               the design system
 scripts/                 prerender, telemetry sync, share images, budget
-tests/browser/           Playwright: story order, intro, theme, routing, a11y, phone widths
+tests/browser/           Playwright: story order, laptop scenes, theme, routing, a11y, phone widths
 ```
 
 ## Adding a project to the home page

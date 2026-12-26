@@ -2,9 +2,7 @@ import { Component, createRef, lazy, Suspense, useCallback, useEffect, useMemo, 
 import { Moon, Sun } from "lucide-react";
 import Home from "./components/Home";
 import Field from "./components/Field";
-import Intro from "./components/Intro";
 import CommandPalette from "./components/CommandPalette";
-import { introWanted } from "./lib/intro";
 import { chooseTheme, currentTheme, followSystem } from "./lib/theme";
 import { runRouteChange } from "./lib/routeTransition";
 import { parseTarget, pathForRoute, readLocation, urlForTarget } from "./lib/routes";
@@ -21,6 +19,7 @@ const ProjectWorkPage = lazy(() => import("./components/ProjectWorkPage"));
 const ModelsSpotlightPage = lazy(() => import("./components/ModelsSpotlightPage"));
 // Pages for projects that are no longer listed keep their original design.
 const ProjectPage = lazy(() => import("./components/ProjectPage"));
+const Filmed = lazy(() => import("./components/universe/Filmed"));
 const HedwigPage = lazy(() => import("./components/HedwigPage"));
 const DataLineageExplorer = lazy(() => import("./components/DataLineageExplorer"));
 
@@ -161,7 +160,7 @@ function RouteProvider({ children }) {
 }
 
 const PALETTE_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
-const SECTIONS = [["#about", "About"], ["#models", "Models"], ["#now", "Now"], ["#shipped", "Shipped"], ["/work/", "Work"]];
+const SECTIONS = [["#shipped", "Apps"], ["#results", "Results"], ["#models", "Models"], ["#get", "Get them"], ["#about", "About"], ["/work/", "Work"]];
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => (typeof document === "undefined" ? "light" : currentTheme()));
@@ -180,6 +179,7 @@ function ThemeToggle() {
 }
 
 function Nav() {
+  const { route } = useRoute();
   const { navigate } = useRoute();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -216,7 +216,8 @@ function Nav() {
             </span>
           )}
         </span>
-        <ThemeToggle />
+        {/* Pages inside the film are always dark. */}
+        {!inFilm(route) && <ThemeToggle />}
         <button type="button" onClick={openPalette} className="ab-icon-btn ab-kbd-btn" aria-label={`${PALETTE_KEY} K, open the command palette`}><kbd>{PALETTE_KEY} K</kbd></button>
         <a href="/#contact" className="ab-nav-cta">Say hi</a>
       </div>
@@ -245,25 +246,34 @@ function RouteLoader() {
   return <div className="ab-wrap" role="status" style={{ minHeight: "100dvh" }}><span className="sr-only">Loading</span></div>;
 }
 
-function RouteView({ route, arriving }) {
+function RouteView({ route }) {
   if (route === "work") return <ProjectWorkPage />;
   if (route === "models") return <ModelsSpotlightPage />;
   if (route.startsWith("project/")) {
     const slug = route.slice("project/".length);
     if (isListed(slug)) return <CaseStudy slug={slug} />;
-    if (slug === "hedwig") return <div className="legacy"><HedwigPage /></div>;
+    if (slug === "hedwig") return <Filmed world="hedwig"><div className="legacy"><HedwigPage /></div></Filmed>;
     return <div className="legacy"><ProjectPage slug={slug} /></div>;
   }
   if (route === "lineage-demo") return <div className="legacy h-[100dvh]"><DataLineageExplorer /></div>;
-  return <Home arriving={arriving} />;
+  return <Home />;
 }
 
-function Stage({ arriving }) {
+// These play inside the film, so they are dark whatever the theme.
+const inFilm = (route) => route === "main" || route === "models" || route === "project/hedwig";
+
+// The light field sits behind the pages that do not open on the landscape.
+function Backdrop() {
+  const { route } = useRoute();
+  return route === "work" || inFilm(route) || isListed(route.replace("project/", "")) ? null : <Field />;
+}
+
+function Stage() {
   const { route } = useRoute();
   return (
     <main id="main-content" tabIndex={-1} className="ab-page">
       <div key={route} className="ab-route">
-        <Suspense fallback={<RouteLoader />}><RouteView route={route} arriving={arriving} /></Suspense>
+        <Suspense fallback={<RouteLoader />}><RouteView route={route} /></Suspense>
       </div>
     </main>
   );
@@ -293,31 +303,19 @@ class ErrorBoundary extends Component {
 }
 
 export default function App() {
-  const [intro, setIntro] = useState(() => {
-    const wanted = readRoute() === "main" && introWanted();
-    // Hide the page before the first paint, not after it.
-    if (wanted) document.documentElement.classList.add("ab-intro-on");
-    return wanted;
-  });
-  const [arriving, setArriving] = useState(false);
-  useEffect(() => {
-    document.body.classList.add("ab-body");
-    document.documentElement.classList.toggle("ab-intro-on", intro);
-  }, [intro]);
-  const endIntro = useCallback(() => { setIntro(false); setArriving(true); }, []);
+  useEffect(() => { document.body.classList.add("ab-body"); }, []);
   return (
     <ErrorBoundary>
-      <Field />
       <RouteProvider>
+        <Backdrop />
         <div className="ab-shell">
           <a className="ab-skip" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to main content</a>
           <Nav />
-          <Stage arriving={arriving} />
+          <Stage />
           <Footer />
           <CommandPalette />
         </div>
       </RouteProvider>
-      {intro && <Intro onDone={endIntro} />}
     </ErrorBoundary>
   );
 }

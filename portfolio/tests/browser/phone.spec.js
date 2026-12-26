@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { INTRO_KEY } from '../../src/lib/intro.js';
 
 /* On a phone, 375 and 390 wide: nothing on the home page or a case study
    runs past the screen's edge, and the nav fits on one line. */
@@ -18,7 +17,6 @@ const overflow = (page) => page.evaluate(() => {
 for (const width of [375, 390]) {
   test(`the site fits a phone ${width} wide`, async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'one phone run is enough');
-    await page.addInitScript((key) => sessionStorage.setItem(key, '1'), INTRO_KEY);
     await page.setViewportSize({ width, height: 844 });
     for (const path of ['/', '/work/', '/models/', '/work/hermione/', '/work/sirius/']) {
       await page.goto(path);

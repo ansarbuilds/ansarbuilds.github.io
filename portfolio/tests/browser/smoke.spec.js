@@ -1,61 +1,82 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { INTRO_KEY } from '../../src/lib/intro.js';
 import { LISTED_SLUGS } from '../../src/data/site.js';
 
-// A visitor who has already seen the intro this visit.
-const seen = (key) => sessionStorage.setItem(key, '1');
-
 test('the home page tells the story in order, with every section in it', async ({ page }) => {
-  await page.addInitScript(seen, INTRO_KEY);
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeAttached();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Software that runs');
   const order = await page.evaluate(() => [...document.querySelectorAll('main section[id]')].map((s) => s.id));
-  expect(order).toEqual(['top', 'about', 'models', 'now', 'shipped', 'how', 'contact']);
-  // The three spotlights, in the order they were asked for.
-  const spots = await page.locator('.ab-spot').evaluateAll((nodes) => nodes.map((n) => n.id));
-  expect(spots).toEqual(['shipped-hermione', 'shipped-saywhen', 'shipped-haloscript']);
+  expect(order).toEqual(['top', 'offline', 'shipped', 'results', 'models', 'get', 'about', 'how', 'contact']);
+  const scenes = await page.locator('#shipped article').evaluateAll((nodes) => nodes.map((n) => n.id));
+  expect(scenes).toEqual(['shipped-hermione', 'shipped-saywhen', 'shipped-haloscript', 'now', 'hedwig']);
   // The headline number is the profile README's, not a hand-typed one.
-  await expect(page.locator('.ab-telemetry .sr-only').nth(1)).toHaveText(/^\d{3},\d{3}$/);
+  await expect(page.locator('.ab-telemetry-value').first()).toHaveText(/^\d{3},\d{3}$/);
 });
 
-test('a first visit plays a short intro that a key press skips', async ({ page }) => {
-  await page.goto('/?intro=1');
-  const intro = page.getByRole('dialog', { name: 'Intro' });
-  await expect(intro).toBeVisible();
-  await expect(intro.getByRole('button', { name: 'Skip intro' })).toBeVisible();
-  await page.keyboard.press('Space');
-  await expect(intro).toHaveCount(0, { timeout: 3000 });
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-});
-
-test('the intro finishes on its own in under nine seconds and only once a visit', async ({ page }) => {
-  test.setTimeout(30000);
+test('scrolling launches each app in its own world, and Replay runs it again', async ({ page }) => {
   await page.goto('/');
-  const intro = page.getByRole('dialog', { name: 'Intro' });
-  await expect(intro).toBeVisible();
-  await expect(intro).toHaveCount(0, { timeout: 9000 });
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(intro).toHaveCount(0);
+  for (const [id, slug] of [['shipped-hermione', 'hermione'], ['shipped-saywhen', 'saywhen'], ['shipped-haloscript', 'haloscript'], ['now', 'sirius'], ['hedwig', 'hedwig']]) {
+    await page.evaluate((target) => document.getElementById(target).scrollIntoView({ block: 'end', behavior: 'instant' }), id);
+    await expect(page.locator('.mx-win.is-open')).toHaveClass(new RegExp(`is-${slug}`));
+    await expect(page.locator('html')).toHaveAttribute('data-scene', slug);
+  }
+  await page.evaluate(() => document.getElementById('shipped-hermione').scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await expect(page.locator('.mx-card.is-done')).toHaveCount(1, { timeout: 8000 });
+  await page.getByRole('button', { name: /Replay/ }).click();
+  await expect(page.locator('.mx-card.is-done')).toHaveCount(0);
+  await expect(page.locator('.mx-card.is-done')).toHaveCount(1, { timeout: 8000 });
+  // The end of the page is back at the first world.
+  await page.evaluate(() => document.getElementById('contact').scrollIntoView({ behavior: 'instant' }));
+  await expect(page.locator('html')).toHaveAttribute('data-scene', 'home');
 });
 
-test('no intro with reduced motion or a section link', async ({ page }) => {
+test('the film behind the page can be paused, and stays paused', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause background' }).click();
+  await expect(page.getByRole('button', { name: 'Play background' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Play background' })).toBeVisible();
+});
+
+test('the footer stays on top of the film', async ({ page }) => {
+  for (const path of ['/', '/models/', '/work/hedwig/']) {
+    await page.goto(path);
+    await expect(page.locator('.uv-film')).toBeAttached();
+    const link = page.locator('.ab-foot a').first();
+    await link.scrollIntoViewIfNeeded();
+    expect(await link.evaluate((el) => { const r = el.getBoundingClientRect(); const over = document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)[0]; return el.contains(over) && getComputedStyle(el.closest('.ab-foot')).position; }), path).toBe('relative');
+  }
+});
+
+test('sound is off until asked for, and can be turned off again', async ({ page }) => {
+  const asked = [];
+  page.on('request', (request) => { if (/sound/.test(request.url())) asked.push(request.url()); });
+  await page.goto('/');
+  const on = page.getByRole('button', { name: 'Turn sound on' });
+  await expect(on).toBeVisible();
+  expect(asked).toEqual([]);
+  await on.click();
+  await page.getByRole('button', { name: 'Turn sound off' }).click();
+  await expect(on).toBeVisible();
+  expect(asked.length).toBeGreaterThan(0);
+});
+
+test('with reduced motion each demo shows its last frame at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Intro' })).toHaveCount(0);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => document.getElementById('shipped-hermione').scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await expect(page.locator('.mx-card.is-done')).toHaveCount(1, { timeout: 1000 });
+});
+
+test('a section link opens the home page at that section', async ({ page }) => {
   await page.goto('/#contact');
   await expect(page.locator('#contact')).toBeInViewport();
-  await expect(page.getByRole('dialog', { name: 'Intro' })).toHaveCount(0);
 });
 
 test('the theme switch flips light and dark and is remembered', async ({ page }) => {
-  await page.addInitScript(seen, INTRO_KEY);
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await page.goto('/work/hermione/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -71,7 +92,6 @@ test('the work index lists only the curated projects, in order', async ({ page }
 });
 
 test('a spotlight opens its case study without a page load, and Back returns home', async ({ page }) => {
-  await page.addInitScript(seen, INTRO_KEY);
   await page.goto('/');
   await page.evaluate(() => { window.__sameDocument = true; });
   await page.locator('#shipped-saywhen a[href="/work/saywhen/"]').first().click();
@@ -133,7 +153,6 @@ const A11Y_PAGES = ['/', '/work/', '/models/', '/work/hermione/', '/work/saywhen
 
 for (const path of A11Y_PAGES) {
   test(`${path} has no critical or serious automated accessibility violations`, async ({ page }) => {
-    await page.addInitScript((key) => sessionStorage.setItem(key, '1'), INTRO_KEY);
     await page.goto(path);
     // The heading, not just the frame: project pages load their content after it.
     await expect(page.locator('main h1').first()).toBeVisible();
@@ -168,7 +187,6 @@ test('Jarvis project page renders and links its sample-data demo', async ({ page
 
 test('the command palette lists every project, works by keyboard and gives focus back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the palette button lives in the desktop nav');
-  await page.addInitScript(seen, INTRO_KEY);
   await page.goto('/');
   const opener = page.getByRole('button', { name: /open the command palette/ });
   await opener.focus();
@@ -201,10 +219,8 @@ test('the command palette lists every project, works by keyboard and gives focus
 });
 
 test('the models spotlight opens from home, switches Hermione and Hedwig, and works under reduced motion', async ({ page }) => {
-  await page.addInitScript(seen, INTRO_KEY);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('#models .ab-models-card')).toHaveCount(1);
   await expect(page.locator('#models').getByRole('button', { name: /Play film/i })).toBeVisible();
   await page.evaluate(() => { window.__sameDocument = true; });
   await page.locator('#models a[href="/models/"]').click();

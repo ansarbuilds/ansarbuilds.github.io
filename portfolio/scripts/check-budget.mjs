@@ -8,7 +8,9 @@
 // with some room. The site's own film is gone; the largest file and most
 // of dist are now Hermione's launch page (/p/hermione/: a 17.0 MB 60-second
 // film, a 5.7 MB workspace loop and its docs screenshots), so those two
-// limits allow for it, about 58 MB in all.
+// limits allow for it. The film's models (portfolio/models: the crafts, the
+// stations, the city, the tunnel) add about 20 MB, fetched after the page has drawn and
+// only for the worlds a page shows: 81 MB in all.
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -20,7 +22,7 @@ const BUDGET = {
   'first-load CSS (gzip)': 20 * KB,
   'preloaded fonts': 60 * KB,
   'largest file in dist': 18 * MB,
-  'all of dist': 62 * MB,
+  'all of dist': 84 * MB,
 };
 
 const dist = resolve('dist');

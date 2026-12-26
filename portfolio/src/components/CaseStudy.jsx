@@ -1,9 +1,16 @@
+import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { getProject } from "../data/projects";
 import { LISTED_SLUGS, NOW, SHIPPED, isPublicLink } from "../data/site";
 import { Button, Chips, Device, Reveal, Stats } from "./bits";
+import Universe from "./universe/Universe";
+import { SCENES } from "./machine/scenes";
+import useSceneNav from "./universe/useSceneNav";
 
 /* The page for a listed project, at /work/<slug>/.
+
+   The title stands in the app's own world from the home page's film
+   (universe/).
 
    It opens on the same story the home page tells (four short paragraphs),
    then the proof: numbers, screens, how it works, what I learned, what it
@@ -49,7 +56,13 @@ function Links({ project }) {
   );
 }
 
+const sceneOf = (slug) => SCENES.find((s) => s.slug === slug);
+const colours = (scene) => ({ "--pl-bg": scene.bg, "--pl-ink": scene.ink, "--pl-glow": scene.glow, "--pl-accent": scene.accent });
+
 export default function CaseStudy({ slug }) {
+  const head = useRef(null);
+  const scene = sceneOf(slug);
+  useSceneNav(head, scene);
   const project = getProject(slug);
   if (!project) return null;
   const spot = SHOTS[slug];
@@ -62,13 +75,17 @@ export default function CaseStudy({ slug }) {
 
   return (
     <article className="ab-cs" aria-labelledby="cs-title">
-      <header className="ab-wrap ab-cs-head">
+      <header className="pl is-head" ref={head} style={colours(scene)}>
+        <Universe world={slug} className="is-in" />
+        <div className="pl-shade" />
+        <div className="ab-wrap ab-cs-head">
         <a className="ab-back" href="/#shipped"><ArrowLeft size={15} aria-hidden="true" /> All work</a>
         <p className="ab-kicker">{tag}</p>
         <h1 id="cs-title" className="ab-cs-title">{project.title}</h1>
         <p className="ab-line ab-cs-line">{line}</p>
         <p className="ab-status">{project.status}</p>
         <Links project={project} />
+        </div>
       </header>
 
       {shot && <div className="ab-wrap ab-cs-hero"><Device {...shot} name={`shot-${slug}`} eager /></div>}
@@ -126,10 +143,13 @@ export default function CaseStudy({ slug }) {
       </div>
 
       {next && next.slug !== slug && (
-        <nav className="ab-wrap ab-next" aria-label="Next project">
-          <a href={`/work/${next.slug}/`}>
-            <span className="ab-kicker">Next</span>
-            <span className="ab-next-title">{next.title} <ArrowRight size={28} aria-hidden="true" /></span>
+        <nav aria-label="Next project">
+          <a className="pl is-next" href={`/work/${next.slug}/`} style={colours(sceneOf(next.slug))}>
+            <div className="pl-shade" />
+            <span className="ab-wrap">
+              <span className="ab-kicker">Next</span><br />
+              <span className="ab-next-title">{next.title} <ArrowRight size={28} aria-hidden="true" /></span>
+            </span>
           </a>
         </nav>
       )}

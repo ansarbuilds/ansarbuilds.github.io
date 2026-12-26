@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { FRAGMENT, VERTEX } from "../lib/fieldShader";
-import { boost } from "../lib/fieldBoost";
 
 /* The light field behind every page (see lib/fieldShader.js).
 
@@ -72,7 +71,7 @@ export default function Field() {
     const draw = (now) => {
       const scroll = window.scrollY / Math.max(1, window.innerHeight);
       // Strongest at the top of the page, calmer once reading starts.
-      const energyTarget = boost.value * (1 - 0.42 * Math.min(1, scroll / 1.2));
+      const energyTarget = 1 - 0.42 * Math.min(1, scroll / 1.2);
       const darkTarget = isDark() ? 1 : 0;
       const still = reduced.matches;
       const k = still ? 1 : 0.06;
