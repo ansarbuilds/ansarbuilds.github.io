@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { shake } from "./flight";
-import { BREAK, DEAD, JOIN, living, opening as reel, ROUND, scene, SHOTS } from "./story";
+import { BREAK, DEAD, JOIN, living, ROUND, scene } from "./story";
 import "./world.css";
 
 /* The film behind the page: a canvas that plays `world` (worlds.js) and tears
@@ -12,28 +12,27 @@ import "./world.css";
    the camera can follow. One ship and its wingmen fly through all of it (flight.js), and
    sound.js can be turned on to go with them. A slow machine gets a softer picture, and
    one with no graphics chip a still.
-   `story` adds the fights (story.js) and `finale` the ending. `opening` plays the
-   opening: "auto" on arrival, "asked" with sound. `onCue` hears each shot by
-   name, then "end", or "none" where it can't be played. */
+   `story` adds the fights (story.js) and `finale` the ending. `covered`
+   while the opening film (Opening.jsx) is on screen: it gets everything ready
+   underneath, then fades up. `onCue` hears the ending's title cards by name. */
 
 // The most pixels in the picture, and how many of them the worlds are worked out at.
 const PIXELS = 2.5e6, WORLD = 0.72e6;
 const KEY = "ab-film-paused";
 const saved = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
 
-export default function Universe({ world, all = false, emblem = null, emblems = null, stage = null, className = "", story = false, finale = false, opening = false, onCue = null }) {
+export default function Universe({ world, all = false, emblem = null, emblems = null, stage = null, className = "", story = false, finale = false, covered = false, onCue = null }) {
   const poke = useRef(null);
   const crest = useRef(emblem);
   useEffect(() => { crest.current = emblem; }, [emblem]);
   const props = useRef({});
-  useEffect(() => { props.current = { finale, opening, onCue }; poke.current?.(); }, [finale, opening, onCue]);
+  useEffect(() => { props.current = { finale, covered, onCue }; poke.current?.(); }, [finale, covered, onCue]);
   const ref = useRef(null);
   const wanted = useRef(world);
   const [paused, setPaused] = useState(false);
   const halted = useRef(false);
   const [loud, setLoud] = useState(false);
   const sound = useRef(null);
-  const score = useRef(null);
 
   useEffect(() => { setPaused(saved()); }, []);
   useEffect(() => { halted.current = paused; poke.current?.(); }, [paused]);
@@ -56,12 +55,11 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
     const look = [0, 0], aim = [0, 0], helm = [0, 0];
     let trick = 0;
     const apps = Object.keys(emblems || {});
-    // The story: seconds in this world, who has been hit, and the opening's reel.
-    let clock = 0, round = 0, dead = [...DEAD], shot = -9, over = null, play = null, waited = 0, flash = 0, rise = 1, sharp = false, crew = [], since = 99;
+    // The story: seconds in this world, and who has been hit.
+    let clock = 0, round = 0, dead = [...DEAD], shot = -9, over = null, rise = 1, crew = [], since = 99;
     // The models this page can show.
     const models = () => ["ship", ...film.built(all || [wanted.current]), ...(story ? ["hunter", "titan"] : [])];
     const again = () => { since = 99; clock = 0; round = 0; dead = [...DEAD]; shot = -9; };
-    const stopReel = (cue) => { play = null; score.current = null; waited = 0; sharp = true; sound.current?.hush(); again(); now = "home"; next = null; mix = 0; arrive = [1, 1]; go = 0; rush = 0; grain = null; props.current.opening = false; props.current.onCue?.(cue); };
 
     const fit = () => {
       const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, dpr = window.devicePixelRatio || 1;
@@ -75,16 +73,9 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
       // A machine that struggles flies the lead alone, with nobody after it.
       const alone = detail <= 0.7, cast = (name, more, war) => scene(name, { ...at, ...more }, { alone, ...war });
       if (still()) film.draw({ world: now, time: 24, look: [0, 0], ship: film.software ? [] : [scene(now, { time: 24, upright }).cast], samples: film.software ? 1 : 12 });
-      else if (play) {
-        const it = reel(play.t, play.shots), cut = it.shot !== play.shot, squeeze = upright ? 0.62 : 1;
-        if (cut) { play.shot = it.shot; props.current.onCue?.(it.shot.name); }
-        for (const thing of it.cast) if (thing.kind !== "titan") thing.uAt = [thing.uAt[0] * squeeze, thing.uAt[1], thing.uAt[2]];
-        film.draw({ world: it.shot.world, time: it.time, look: it.look, arrive: [it.arrive, 0], rush: it.rush, ship: [it.cast], bolts: it.bolts, shake: it.shake, expose: it.expose, cut });
-        sound.current?.world(it.shot.world); sound.current?.engine({ uAt: [0, 0, 6], uBoost: 0.5 });
-      }
       else {
         const leave = next ? Math.min(1, mix * 1.6) : 0, here = cast(now, { go, arrive: arrive[0], leave }, story && film.armed() ? (over !== null ? { end: over, crew: apps } : alone ? {} : { crew, since, war: { clock, dead, shot } }) : {}), there = next && cast(next, { arrive: arrive[1] }, { crew }), lead = (there || here).lead, jolt = shake(lead, leave, time, trick);
-        film.draw({ world: now, next, mix, time, look, arrive, go, rush: Math.max(rush * 0.5, arrive[0] ** 3 * 1.6), grain, ship: [here.cast, there?.cast], bolts: here.bolts, motes: here.motes, shake: jolt.map((v, i) => v + here.shake[i]), expose: (1 + 7 * flash * flash) * rise, cut: sharp }); sharp = false;
+        film.draw({ world: now, next, mix, time, look, arrive, go, rush: Math.max(rush * 0.5, arrive[0] ** 3 * 1.6), grain, ship: [here.cast, there?.cast], bolts: here.bolts, motes: here.motes, shake: jolt.map((v, i) => v + here.shake[i]), expose: rise });
         sound.current?.world(next || now); sound.current?.engine(lead);
       }
       if (!shown) { shown = true; canvas.classList.add("is-live"); film.dress(...models()); if (all) for (const name of all) film.load(name); if (story) film.arm(); if (emblems) for (const [name, src] of Object.entries(emblems)) film.emblem(name, src); }
@@ -106,18 +97,11 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
       frame = 0;
       if (gone || !seen || document.hidden || film.lost()) return;
       film.load(wanted.current);
-      if (props.current.opening) {
-        if (still()) { stopReel(play ? "end" : "none"); frame = requestAnimationFrame(tick); return; }
-        // Everything it needs, or as much as there is after four seconds.
-        if (!play) {
-          frame = requestAnimationFrame(tick); film.arm(); film.dress(...models()); for (const s of SHOTS) film.load(s.world);
-          const all = SHOTS.every((s) => film.ready(s.world)), gap = last ? Math.min(at - last, 60) : 16; last = at; waited += gap / 1000;
-          if (shown === false) { pace = Math.min(pace, gap); paced++; }
-          if (waited > 9) { stopReel("none"); return; }
-          if (paced >= 8 && film.armed() && film.ready("home") && ((all && film.dressed(...models())) || waited > 4) && (sound.current || props.current.opening !== "asked")) { play = { t: 0, shots: SHOTS.filter((s) => film.ready(s.world)), shot: null }; time = 21; score.current = () => play && sound.current?.score(play.shots, play.t); if (props.current.opening === "asked") score.current(); }
-          return;
-        }
-      } else if (play) stopReel("end");
+      if (props.current.covered) {
+        // Under the opening film: draw nothing, but have it all ready.
+        rise = 0; last = 0; if (film.ready("home")) { film.arm(); film.dress(...models()); for (const name of all || []) film.load(name); }
+        frame = requestAnimationFrame(tick); return;
+      }
       if (still()) {
         // One frame of the world asked for, once it has compiled.
         if (film.ready(wanted.current)) { now = wanted.current; next = null; draw(); } else frame = requestAnimationFrame(tick);
@@ -131,12 +115,7 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
       if (!shown && (paced < 8 || !film.ready(now))) { last = at; if (!film.ready(now)) now = wanted.current; return; }
       const dt = Math.min(gap, 60) / 1000;
       last = at;
-      if (play) {
-        play.t += dt; time += dt;
-        if (reel(play.t, play.shots)) { keep(gap); draw(); return; }
-        const named = play.shot.title; stopReel("end"); if (named) rise = 0; else flash = 1;
-      }
-      flash = Math.max(0, flash - dt / 0.7); rise = Math.min(1, rise + dt / 0.8);
+      rise = Math.min(1, rise + dt / 1.6);
       // Scrolling hurries the flight.
       const y = window.scrollY, speed = Math.min(3.5, Math.abs(y - lastY) / (dt * 1400));
       lastY = y; rush += (speed - rush) * (speed > rush ? 0.12 : 0.04); time += dt * (1 + rush);
@@ -173,7 +152,7 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
     const onUp = (event) => {
       const [x, y] = pressed || [1e4, 0]; pressed = null;
       if (trick || still() || !seen || Math.hypot(event.clientX - x, event.clientY - y) > 8 || event.target.closest?.("a, button, input, textarea, select, video, dialog, [role]") || String(window.getSelection())) return;
-      if (props.current.opening) return;
+      if (props.current.covered) return;
       trick = 1; sound.current?.boost();
       if (!story || over !== null) return;
       // It fires as it goes, and hits whatever is after it.
@@ -186,7 +165,7 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
     import("./engine").then(({ createUniverse }) => {
       if (gone) return;
       film = createUniverse(canvas, () => { if (still()) wake(); });
-      if (!film) { props.current.onCue?.("none"); return; }
+      if (!film) return;
       if (film.software) { detail = 0.3; stuck = true; }
       film.load(now); fit(); wake();
       watcher.observe(canvas); sizer.observe(canvas);
@@ -212,15 +191,8 @@ export default function Universe({ world, all = false, emblem = null, emblems = 
   const toggle = () => { const value = !paused; setPaused(value); try { localStorage.setItem(KEY, value ? "1" : "0"); } catch { /* private window */ } };
   const listen = async () => {
     if (!sound.current) { const { createSound } = await import("./sound"); sound.current ||= createSound(); }
-    score.current?.();
     setLoud(!loud);
   };
-  // Asked for: it plays whatever the pause button said, and with its sound.
-  useEffect(() => {
-    if (opening !== "asked") return;
-    halted.current = false; setPaused(false);
-    import("./sound").then(({ createSound }) => { sound.current ||= createSound(); setLoud(true); poke.current?.(); });
-  }, [opening]);
   return (
     <>
       <canvas ref={ref} className={`uv-film ${className}`} aria-hidden="true" />

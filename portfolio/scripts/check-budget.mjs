@@ -10,7 +10,8 @@
 // film, a 5.7 MB workspace loop and its docs screenshots), so those two
 // limits allow for it. The film's models (portfolio/models: the crafts, the
 // stations, the city, the tunnel) add about 20 MB, fetched after the page has drawn and
-// only for the worlds a page shows: 81 MB in all.
+// only for the worlds a page shows. The opening film (public/opening) is one
+// file for desktops and a smaller one for phones.
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -22,7 +23,7 @@ const BUDGET = {
   'first-load CSS (gzip)': 20 * KB,
   'preloaded fonts': 60 * KB,
   'largest file in dist': 18 * MB,
-  'all of dist': 84 * MB,
+  'all of dist': 108 * MB,
 };
 
 const dist = resolve('dist');

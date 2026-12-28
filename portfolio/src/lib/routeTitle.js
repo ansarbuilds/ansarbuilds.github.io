@@ -2,7 +2,7 @@ import { getProject } from "../data/projectIndex.js";
 
 /* Each view reads like a page: its own tab title, in tabs, history and
    bookmarks. */
-export const SITE_TITLE = "Mohamed Ansar · Local-first apps and on-device AI";
+export const SITE_TITLE = "Mohamed Ansar · Apps and small AI models";
 
 const VIEW_TITLES = {
   "lineage-demo": "Data lineage explorer",

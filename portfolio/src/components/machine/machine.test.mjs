@@ -40,20 +40,22 @@ test('every world has a palette its accent can be read on', async () => {
   for (const [name, { bg, accent }] of Object.entries(PALETTES)) assert.ok((luminance(accent) + 0.05) / (luminance(bg) + 0.05) > 7, name);
 });
 
+test('the opening film has its words at the right moments', async () => {
+  const { cue, LENGTH, SHOTS } = await import('../universe/cues.js');
+  assert.equal(Math.round(LENGTH * 24), 1930); // as many frames as film/ renders
+  assert.equal(new Set(SHOTS.map((s) => s.name)).size, SHOTS.length);
+  assert.deepEqual([0, 5, 12, 61, 80].map((t) => cue(t).name), ['wake', 'show', 'left', 'walk', 'rise']);
+  assert.deepEqual(SHOTS.map((s) => s.name).filter((n) => SCENES.some((s) => s.slug === n)), SCENES.map((s) => s.slug));
+});
+
 test('the story can be drawn at any moment', async () => {
-  const { DEAD, LENGTH, living, opening, ROUND, scene, SHOTS } = await import('../universe/story.js');
+  const { DEAD, living, ROUND, scene } = await import('../universe/story.js');
   const sound = ({ cast, bolts, shake }) => {
     for (const { kind, ...it } of cast) assert.ok(Object.values(it).flat().every(Number.isFinite), kind);
     for (const { from, to } of bolts) assert.ok([...from, ...to].every(Number.isFinite));
     assert.ok(shake.every((v) => Math.abs(v) < 0.03));
     assert.ok(cast.every((it, i) => !i || it.uAt[2] <= cast[i - 1].uAt[2]), 'furthest first');
   };
-  const seen = new Set();
-  for (let t = 0; t < LENGTH; t += 0.05) { const frame = opening(t); seen.add(frame.shot.name); sound(frame); }
-  assert.equal(seen.size, SHOTS.length);
-  assert.equal(opening(LENGTH + 0.01), null);
-  // It still plays when some worlds never compiled.
-  assert.equal(opening(5, SHOTS.filter((s) => s.world === 'home')).shot.name, 'eye');
   for (const upright of [false, true]) for (let c = 0; c < ROUND * 2; c += 0.25) { sound(scene('hermione', { time: 20 + c, upright }, { war: { clock: c } })); sound(scene('home', { time: 20 + c, upright }, { end: c })); }
   // Each app's ship joins and stays; all of them are there at the end, and what the machine kept is let go.
   const crew = SCENES.map((s) => s.slug), count = (more, pose) => scene('home', { time: 30, ...pose }, more).cast.filter((it) => !it.kind).length;

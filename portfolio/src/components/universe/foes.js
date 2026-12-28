@@ -3,7 +3,7 @@ import { BASICS, KIT, WALK } from "./worlds";
 /* Everything the ship is up against, each a pass laid over the world like the
    ship itself (ship.js), in the same camera space: x right, y up, z ahead.
 
-   TITAN   someone else's machine: a city of black racks around one red eye.
+   TITAN   the colossus: a city of black racks around one red eye.
            60 long at uSize 1. uBreak pulls it into two halves.
    HUNTER  what it sends out. Three claws around an eye.
    BLAST   a ball of burning gas, uAge 0 to 1, with its sparks.

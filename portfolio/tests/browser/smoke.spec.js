@@ -5,7 +5,7 @@ import { LISTED_SLUGS } from '../../src/data/site.js';
 test('the home page tells the story in order, with every section in it', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeAttached();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Software that runs');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('I build apps');
   const order = await page.evaluate(() => [...document.querySelectorAll('main section[id]')].map((s) => s.id));
   expect(order).toEqual(['top', 'offline', 'shipped', 'results', 'models', 'get', 'about', 'how', 'contact']);
   const scenes = await page.locator('#shipped article').evaluateAll((nodes) => nodes.map((n) => n.id));

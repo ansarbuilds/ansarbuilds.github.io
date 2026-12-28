@@ -1,6 +1,6 @@
 # ansarbuilds.github.io
 
-Live portfolio for **Mohamed Ansar**. Local-first apps and on-device AI: Hermione, saywhen, Haloscript, and Sirius in progress.
+Live portfolio for **Mohamed Ansar**. Apps and small AI models, most of them open source: Hermione, saywhen, Haloscript, Sirius and Hedwig.
 
 **Live site:** [ansarbuilds.dev](https://ansarbuilds.dev)
 

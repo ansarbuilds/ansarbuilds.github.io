@@ -7,11 +7,11 @@ import { useRoute } from "../appContexts";
 const GROUP_ORDER = ["Sections", "Projects", "Models", "Links"];
 
 const SECTION_ITEMS = [
-  { label: "Who I am", go: "#about", group: "Sections" },
+  { label: "Why I build", go: "#about", group: "Sections" },
   { label: "Now · what I'm building", go: "#now", group: "Sections" },
   { label: "Shipped work", go: "#shipped", group: "Sections" },
   { label: "Models & agents spotlight", go: "/models/", group: "Sections" },
-  { label: "How I work", go: "#how", group: "Sections" },
+  { label: "How I build", go: "#how", group: "Sections" },
   { label: "Contact", go: "#contact", group: "Sections" },
   { label: "All work, in one list", go: "/work/", group: "Sections" },
 ];

@@ -1,11 +1,10 @@
 import { flight, wingmen } from "./flight.js";
 import { PALETTES } from "./palettes.js";
 
-/* What happens in the film. Everything someone makes is kept on a colossal
-   machine that isn't theirs; three small ships get away from it (the opening),
-   are hunted through every world (a fight), and come back to break it (the
-   ending, at the foot of the page). Each function says where everything is at
-   one moment, so any frame can be drawn on its own. Space and turns are as in
+/* What happens in the live film. The ship flies through the apps' worlds with hunters after it
+   (a fight), each app's own ship joins, and together they bring down a colossus
+   (the ending, at the foot of the page). Each function says where everything is
+   at one moment, so any frame can be drawn on its own. Space and turns are as in
    flight.js; `kind` is a model from foes.js. */
 
 export const BREAK = 5.2;
@@ -36,66 +35,6 @@ const volley = (from, to, t, tint, { gap = 0.24, takes = 0.32, wide = 0.035, mis
 const ours = (world) => PALETTES[world].fire.map((v) => v * 1.1);
 const deep = (list) => list.sort((a, b) => b.uAt[2] - a.uAt[2]);
 const rattle = (t, force) => [Math.sin(t * 61) * 0.6 + Math.sin(t * 97 + 1) * 0.4, Math.sin(t * 73 + 2) * 0.6 + Math.sin(t * 109) * 0.4].map((v) => v * force);
-
-/* THE OPENING. Hard cuts, each on a beat of the score (sound.js, 0.4 s to a
-   beat). `say` is the title card over a shot, `pace` how fast its world goes by.
-   t is seconds into the shot. No more than three flashes a second: the tunnel's
-   lights are dimmed and slowed for that. */
-export const SHOTS = [
-  { name: "over", world: "home", long: 4.4, say: "Everything you make lives on someone else's machine.", at(t) {
-    const path = (i) => (s) => [[0.5, -1.5, 2.3][i] + Math.sin(s * 0.9 + i) * 0.12, [-0.75, -0.55, -0.9][i], [6.5, 9, 10.5][i] + s * 0.7];
-    return { arrive: 0.1 + 0.12 * (1 - t / 4.4), shake: rattle(t, 0.0022 + 0.003 * smooth(0.6, 2, t)), expose: smooth(0, 0.9, t),
-      cast: [foe("home", "titan", [2, 31, mix(-66, 34, (t / 4.4) ** 0.8)], [Math.PI - 0.07, 0.02, 0.04], 2.5, { uKey: [-0.35, -0.55, 0.75], uLamp: [15, 9, 5], uHeat: 1.4 }), ...[0, 1, 2].map((i) => ship("home", path(i)(t), along(path(i), t, 7), 0.9, 0.6))] };
-  } },
-  { name: "eye", world: "home", long: 2.4, say: "It doesn't like to let go.", at(t) {
-    const path = (i) => (s) => { const k = clamp((s - 0.1 - i * 0.22) / 1.9); return mix3([15, 9, 58], [[-3.4, 1.5, -3], [2.6, -1.3, -3]][i], 1 - (1 - k) ** 1.8); };
-    return { arrive: 0.32, look: [-0.3, 0], shake: rattle(t, 0.002 + 0.005 * smooth(1.2, 1.9, t)),
-      cast: [foe("home", "titan", [16, 11, 112 - t * 5], [0.26, 0.13, 0.06], 1.7, { uHeat: 0.7 + 1.3 * smooth(0, 1.2, t) }), ...[0, 1].filter((i) => t > 0.1 + i * 0.22).map((i) => foe("home", "hunter", path(i)(t), along(path(i), t, 0, t * 2 + i * 2), 1.1))] };
-  } },
-  { name: "tunnel", world: "offline", long: 2.4, pace: 0.5, at(t) {
-    const lead = (s) => [Math.sin(s * 2.4) * 0.75, Math.cos(s * 1.9) * 0.4 - 0.25, 3.6 + s * 0.3], hunt = (s) => [-0.9 + Math.sin(s * 2.1 + 0.6) * 0.5, 0.75 - s * 0.12, mix(-1.5, 3.1, smooth(0.2, 1.7, s))], late = (s) => [1.0 + Math.sin(s * 2.3) * 0.4, 0.55, mix(-3, 2.4, smooth(0.9, 2.3, s))], at = lead(t);
-    return { rush: 1.5, expose: 0.42, look: [Math.sin(t * 2) * 0.2, 0], shake: rattle(t, 0.005),
-      cast: [ship("offline", at, along(lead, t, 6, -smooth(0.9, 1.9, t) * Math.PI * 2), 0.25, 0.9), foe("offline", "hunter", hunt(t), along(hunt, t, 6), 0.7), foe("offline", "hunter", late(t), along(late, t, 6), 0.7)],
-      // Fainter from the second one: together they would flicker past the limit.
-      bolts: [...volley(hunt(t), add(at, [0, 0, 5]), t, RED), ...volley(late(t), add(at, [0, 0, 5]), t + 0.13, RED).map((it) => ({ ...it, power: 0.35, wide: 0.018 }))] };
-  } },
-  { name: "city", world: "hermione", long: 2.4, pace: 0.7, at(t) {
-    // Towards us: the lead, a hunter on its tail, and what becomes of it.
-    const lead = (s) => [mix(-1.5, 1.0, smooth(0, 2.2, s)), mix(0.6, -0.15, smooth(0, 1.8, s)), mix(17, 1.2, s / 2.4)], hunt = (s) => [mix(-0.4, -0.7, s / 2.4), 0.9 - 0.2 * s, mix(24, 7.2, s / 1.5)], hit = 1.45, gone = t > hit;
-    return { rush: 0.5, shake: rattle(t, 0.003 + 0.013 * Math.exp(-Math.abs(t - hit) * 4) * (gone ? 1 : 0)),
-      cast: [ship("hermione", lead(t), along(lead, t, 0, 0.7 * Math.sin(t * 2)), 1.5), ...(gone ? [] : [foe("hermione", "hunter", hunt(t), along(hunt, t, 0, t), 0.85)]), ...blast(hunt(hit), hit, t, 1.7, 1.7)],
-      bolts: gone ? [] : [...volley(hunt(t), add(lead(t), [0.2, -0.2, -5]), t, RED), ...(t > 0.95 ? volley([3.4, -0.4, 1], hunt(t), t, ours("hermione"), { miss: 0.12, gap: 0.14 }) : [])] };
-  } },
-  { name: "sun", world: "saywhen", long: 2.0, at(t) {
-    const hit = 0.55, foeAt = (s) => [0.1 + s * 0.3, 0.35, 5.6 + s], lead = (s) => [mix(-0.7, -1.0, smooth(0, 1, s)), mix(-0.75, -0.45, smooth(0.2, 1.4, s)), mix(2.9, 11, (s / 2) ** 2)];
-    return { rush: 1.0, shake: rattle(t, 0.003 + 0.016 * Math.exp(-Math.abs(t - hit) * 3.5) * (t > hit ? 1 : 0)),
-      cast: [...(t < hit ? [foe("saywhen", "hunter", foeAt(t), along(foeAt, t, 5, t * 3), 0.85)] : []), ...blast(foeAt(hit), hit, t, 2.0, 1.8), ship("saywhen", lead(t), along(lead, t, 9, -smooth(0.5, 1.7, t) * Math.PI * 2), 0.4, 0.95)],
-      bolts: t < hit ? volley(lead(t), foeAt(t), t, ours("saywhen"), { miss: 0.1, gap: 0.13 }) : [] };
-  } },
-  { name: "leap", world: "home", long: 2.8, say: "So I built my own.", at(t) {
-    const jump = smooth(1.75, 2.8, t) ** 2, path = (i) => (s) => { const j = smooth(1.75 + i * 0.1, 2.8, s) ** 2; return [[0.2, -1.6, 1.9][i] * (1 - j * 0.8), [-0.75, -0.35, -0.45][i] * (1 - j), [4.2, 6.4, 7.6][i] + j * 60]; };
-    return { arrive: 0.02, rush: jump * 3.2, expose: 1 + 7 * smooth(2.35, 2.8, t) ** 2, shake: rattle(t, 0.002 + 0.008 * jump),
-      cast: [foe("home", "titan", [-26, 15, 100 - t * 7], [-0.34, 0.12, -0.08], 1.7, { uHeat: 1 + smooth(0, 1.7, t) }), ...[0, 1, 2].map((i) => ship("home", path(i)(t), along(path(i), t, 30, Math.sin(t + i) * 0.2), 0.35 + 0.9 * smooth(1.3, 1.9, t), 0.74))],
-      bolts: volley([-17, 8, 50], [1, -1, 3], t, RED, { gap: 0.62, takes: 0.5, wide: 0.10, miss: 2.6 }) };
-  } },
-  // Out of the light, and the name on the big chord.
-  { name: "name", world: "home", long: 3.2, title: true, at(t) {
-    const path = (i) => (s) => { const k = 1 - (1 - clamp((s - i * 0.12) / 3)) ** 2.6; return [mix([1.4, -3.4, 3.6][i], [0.5, -2.2, 3.0][i], k), mix([-1.6, -0.6, 0.2][i], [-1.9, -1.5, -1.3][i], k), mix(-2.5, [9, 13, 16][i], k)]; };
-    return { arrive: 0.52 - 0.05 * t, look: [0.2, 0], expose: (1 + 7 * (1 - smooth(0, 0.7, t)) ** 2) * (1 - smooth(2.75, 3.2, t)), shake: rattle(t, 0.006 * Math.exp(-t * 3)),
-      cast: [0, 1, 2].filter((i) => path(i)(t)[2] > 0.4).map((i) => ship("home", path(i)(t), along(path(i), t, 5, 0.5 - 0.3 * t), 0.7, 0.8)) };
-  } },
-];
-export const LENGTH = SHOTS.reduce((sum, s) => sum + s.long, 0);
-
-// The frame `t` seconds into the opening, made only of shots whose world is ready.
-export function opening(t, shots = SHOTS) {
-  let time = 21;
-  for (const shot of shots) {
-    if (t < shot.long) { const { cast, bolts = [], ...view } = shot.at(t); return { shot, t, time: time + t * (shot.pace || 1), look: [0, 0], arrive: 0, rush: 0, expose: 1, ...view, cast: deep(cast), bolts }; }
-    t -= shot.long; time += shot.long;
-  }
-  return null;
-}
 
 /* A FIGHT. Two hunters come over the visitor's shoulder a few seconds into each
    world, and more every ROUND after. The wing deals with them unless the visitor
@@ -152,7 +91,7 @@ export function fleet(world, crew, lead, { upright = false, since = 99, time: t 
   });
 }
 
-/* THE ENDING. It followed. It is hit along its whole length, and it breaks. */
+/* THE ENDING. The colossus is hit along its whole length, and it breaks. */
 export function ending(c, { lead, upright = false, wing = [] }) {
   const x = upright ? 2 : 24, at = [x + Math.min(c, 60) * 0.03, upright ? 24 : 15, 112 - 10 * (1 - Math.exp(-c * 0.3))], since = c - BREAK, cast = [], bolts = [], yaw = 0.92 + Math.min(c, 90) * 0.002;
   const uBreak = since > 0 ? 1.5 * (1 - Math.exp(-since * 0.30)) + 0.004 * Math.min(since, 90) : 0;

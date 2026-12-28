@@ -24,7 +24,6 @@ export const isPublicLink = (href = "") => !PRIVATE_PATTERN.test(href);
 
 export const PERSON = {
   name: "Mohamed Ansar",
-  role: "Solutions engineer",
   place: "Canada",
   email: "mohamedansarkms@gmail.com",
   github: "https://github.com/ansarbuilds",
@@ -32,18 +31,17 @@ export const PERSON = {
 };
 
 export const HERO = {
-  kicker: "Mohamed Ansar · Solutions engineer · Canada",
-  title: ["Software that runs", "on your machine,", "not someone else's."],
-  lede: "I build local-first apps and small AI models that work offline and keep your data on your device. Then I ship them, with the numbers to show they work.",
+  title: ["I build apps and", "small AI models.", "Most of it is open source."],
+  lede: "I'm learning AI app building by doing it, and this is what I've made so far. If you're building something interesting, I can help.",
 };
 
 // The story, in my words. Shown right under the hero.
 export const STORY = {
-  title: "Who I am",
+  title: "Why I build",
   paragraphs: [
-    "I'm a solutions engineer in Canada. My day work is making data systems people can trust. The rest of my time goes into building the tools I wish I had.",
-    "Most of them share one idea: your work should live on your own computer. A project tracker that is one file on your Mac. Voice input that never sends a picture or a word to a server. A writing app that syncs through your own iCloud and nobody else's.",
-    "I use AI coding tools to move fast. I still own the problem, the tests and the final call, and I publish what failed next to what worked.",
+    "I wanted to learn AI app building and see what we can do with it. So I started making things.",
+    "So far that's a project tracker, voice typing, a writing studio, a focus aid and a language model I started from random numbers.",
+    "Hermione, saywhen and Hedwig are open source. Read the code, take what's useful, and tell me what I got wrong.",
   ],
 };
 
@@ -83,7 +81,7 @@ export const SHIPPED = [
     tag: "Mac app · on-device AI",
     line: "Jira and Confluence as one file on your Mac, with a small AI model that runs offline.",
     star: [
-      "Teams pay per seat for issue trackers and wikis, and every ticket lives on someone else's server. I wanted the board, the backlog, the sprints and the handbook as a single local file.",
+      "Teams pay per seat for issue trackers and wikis. I wanted the board, the backlog, the sprints and the handbook as a single local file.",
       "The hard part was the assistant. A model small enough to run on an 8 GB Mac had to drive the app's own tools exactly, offline, every time.",
       "I built the app in Tauri, Rust and TypeScript. Then I generated thousands of practice requests, fine-tuned a 2B model on rented GPUs, and set a release gate on unseen requests that decided what shipped.",
       "Two models passed the gate and ship signed with the app. A larger one failed it and was held back automatically.",
@@ -140,11 +138,11 @@ export const SHIPPED = [
 ];
 
 export const HOW_I_WORK = {
-  title: "How I work",
+  title: "How I build",
   points: [
-    ["Start with a real problem.", "Every project here began as something that annoyed me. If I wouldn't use it, I don't ship it."],
-    ["Keep it on the device.", "Local storage, on-device models, your own iCloud. A server has to earn its place."],
-    ["Measure before I claim.", "Each number on this page comes from a test I can rerun, and the limits sit next to it."],
+    ["Start with something I want.", "Every project here began as something that annoyed me. If I wouldn't use it, I don't ship it."],
+    ["Build it with AI.", "AI coding tools write a lot of the code with me. The ideas, the tests and the final call are mine."],
+    ["Test it, then say what happened.", "Each number on this page comes from a test I can rerun. What didn't work is written down too."],
   ],
   tools: [
     ["Apps", "Swift, SwiftUI, Tauri, Rust, TypeScript, React"],
@@ -155,6 +153,6 @@ export const HOW_I_WORK = {
 };
 
 export const CONTACT = {
-  title: "Say hi.",
-  line: "A question about a project, something you're building, or an idea worth trading notes on. I read everything.",
+  title: "Building something?",
+  line: "If it's interesting, I can help. Questions about anything here are welcome too.",
 };

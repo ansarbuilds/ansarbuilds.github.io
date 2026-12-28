@@ -105,7 +105,7 @@ function GetThem({ onPoint }) {
   return (
     <section className="lx" id="get" data-world="haloscript" aria-labelledby="get-title">
       <div className="ab-wrap">
-        <h2 id="get-title">Put one on your own machine.</h2>
+        <h2 id="get-title">Try them.</h2>
       </div>
       <ul className="pn" onPointerLeave={() => onPoint(null)} onBlur={() => onPoint(null)}>
         {SCENES.map((s) => (
@@ -142,7 +142,7 @@ function HowIWork() {
 }
 
 // What the film says as it ends (universe/story.js).
-const ENDING = { fleet: "Then everything I built went back for it.", free: "What it kept is yours again." };
+const ENDING = { fleet: "One ship for each thing I’ve built.", free: "What are you building?" };
 function Contact({ line }) {
   return (
     <section className="ab-section ab-contact is-place" id="contact" data-world="home" aria-labelledby="contact-title">
@@ -167,15 +167,15 @@ export default function Home() {
   const [here, setHere] = useState("home");
   const [emblem, setEmblem] = useState(null);
   const [pointed, setPointed] = useState(null);
-  // The opening: "auto", "asked", or over. `shot` is the one on screen.
+  // The opening film: "auto", "asked" (with sound), "leaving", or false.
   const [opening, setOpening] = useState(() => (openingWanted() ? "auto" : false));
-  const [shot, setShot] = useState(null);
-  const [still, setStill] = useState(false);
   const [finale, setFinale] = useState(false);
   // Title cards of the ending, over the contact section.
   const [line, setLine] = useState(null);
-  const onCue = useCallback((name) => { if (name === "fleet" || name === "free" || name === "clear") setLine(ENDING[name] || null); else if (name === "end" || name === "none") { setOpening(false); setShot(null); if (name === "none") setStill(true); } else setShot(name); }, []);
-  const onSkip = useCallback(() => { setOpening(false); setShot(null); }, []);
+  const onCue = useCallback((name) => { setLine(ENDING[name] || null); }, []);
+  const [asked, setAsked] = useState(false);
+  const onEnd = useCallback(() => setOpening((was) => was && "leaving"), []);
+  const onGone = useCallback(() => setOpening(false), []);
   const world = pointed || here;
 
   // The section across the middle of the window picks the world.
@@ -195,9 +195,9 @@ export default function Home() {
   useSceneNav(root, scene);
   return (
     <div className="uv" ref={root}>
-      <Universe world={world} all={ALL} emblem={pointed ? null : emblem} emblems={EMBLEMS} stage={stage} story finale={finale} opening={opening} onCue={onCue} />
-      {opening && <Opening shot={shot} onSkip={onSkip} />}
-      <Machine onOpening={still ? null : () => setOpening("asked")} />
+      <Universe world={world} all={ALL} emblem={pointed ? null : emblem} emblems={EMBLEMS} stage={stage} story finale={finale} covered={Boolean(opening) && opening !== "leaving"} onCue={onCue} />
+      {opening && <Opening asked={asked} leaving={opening === "leaving"} onEnd={onEnd} onGone={onGone} />}
+      <Machine onOpening={() => { setAsked(true); setOpening("asked"); }} />
 
       <Results />
       <ModelsSection />

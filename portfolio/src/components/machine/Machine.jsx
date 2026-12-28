@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, Play, RotateCcw, WifiOff } from "lucide-react";
+import { ArrowDown, ArrowRight, Code, Play, RotateCcw } from "lucide-react";
 import { HERO, PERSON } from "../../data/site";
 import { SCENES } from "./scenes";
 import SceneIcon from "./SceneIcon";
@@ -72,12 +72,12 @@ export default function Machine({ onOpening }) {
           <p className="mx-text">{HERO.lede}</p>
           <div className="mx-actions"><a className="mx-btn" href="#shipped">Watch them run<ArrowDown size={16} aria-hidden="true" /></a><a className="mx-link" href="#get">Get the apps</a></div>
           <p className="mx-hint"><span className="is-mouse">Move to steer the ship. Click the sky to fire.</span><span className="is-touch">Tap the sky to fire.</span></p>
-          {onOpening && <button type="button" className="mx-reel" onClick={onOpening}><Play size={14} aria-hidden="true" />Watch the opening, with sound</button>}
+          <button type="button" className="mx-reel" onClick={onOpening}><Play size={14} aria-hidden="true" />Watch the opening, with sound</button>
         </section>
-        <section className="mx-offline" id="offline" data-world="offline" data-scene="-1" aria-label="Offline">
-          <WifiOff aria-hidden="true" />
-          <p>The Wi-Fi is off. <span>Everything you're about to see still works.</span></p>
-          <p className="mx-drawn">That goes for the picture behind these words. It isn't a video: your own graphics chip is drawing it, right now.</p>
+        <section className="mx-offline" id="offline" data-world="offline" data-scene="-1" aria-label="About this page">
+          <Code aria-hidden="true" />
+          <p>This isn't a video. <span>Your graphics chip is drawing it right now.</span></p>
+          <p className="mx-drawn">I built this page the same way as the apps below, and <a href="https://github.com/ansarbuilds/ansarbuilds.github.io" target="_blank" rel="noopener noreferrer">its code is on GitHub</a> too.</p>
         </section>
         <section id="shipped" aria-label="What I've built">
           {SCENES.map((s, i) => [

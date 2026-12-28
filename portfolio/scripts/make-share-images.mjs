@@ -93,7 +93,7 @@ const proof = [
   { value: '3', label: 'apps released' },
 ];
 const site = page(`
-  <p class="top"><span>Mohamed Ansar · Index of work</span><b>Local-first apps · on-device AI</b></p>
+  <p class="top"><span>Mohamed Ansar</span><b>Apps · small AI models</b></p>
   <h1 class="big" style="position:absolute;left:64px;top:100px;font-size:116px;line-height:.92">Mohamed<br><span class="accent">Ansar</span></h1>
   <p style="position:absolute;left:64px;top:366px;font:400 26px/1.4 'IBM Plex Mono';max-width:1080px">${escape(HERO.title.join(' '))} <em style="font-style:normal;color:${COBALT};white-space:nowrap">Building Sirius now.</em></p>
   <div class="stats" style="bottom:52px;gap:40px">${proof.map((p) => `<div style="min-width:240px"><b style="font-size:46px">${escape(p.value)}</b><span>${escape(p.label)}</span></div>`).join('')}</div>`);
@@ -151,7 +151,7 @@ const render = async (html, path, type) => {
   await tab.screenshot({ path, type, ...(type === 'jpeg' ? { quality: 88 } : {}) });
   console.log(`wrote ${path.replace(root + '/', '')}`);
 };
-if (!ONLY) await render(site, resolve(root, 'public/og-image.png'), 'png');
+if (!ONLY || ONLY.includes('site')) await render(site, resolve(root, 'public/og-image.png'), 'png');
 for (const project of PROJECTS) {
   if (KEEP.has(project.slug)) continue;
   if (ONLY && !ONLY.includes(project.slug)) continue;
