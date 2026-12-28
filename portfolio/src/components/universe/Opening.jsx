@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { PERSON } from "../../data/site";
-import { cue, LENGTH, WORDS } from "./cues";
+import { cue, LENGTH } from "./cues";
 
 /* The opening film (made in film/) with its words set over it, and the way out.
    `asked` plays it with sound; by itself it plays silent, as browsers require,
    with a button for the sound. If the browser can't or won't play it, or it
    takes too long to arrive, the page simply opens. */
-const SEEN = "ab-opening-ride"; // a new name for a new film, so it plays once for everyone
+const SEEN = "ab-opening-journey"; // a new name for a new film, so it plays once for everyone
 const FADE = 1.1;
 
 /* It plays by itself once a visit, at the top of the home page, and a refresh
@@ -79,16 +78,14 @@ export default function Opening({ asked, leaving, onEnd, onGone }) {
   }, [leaving]);
 
   const listen = () => { const film = video.current; film.muted = !film.muted; setQuiet(film.muted); };
-  const { year, say, small, big, title, lit } = shot || {};
+  const { year, say } = shot || {};
   return (
     <div className={`op ${leaving ? "is-leaving" : ""}`} role="region" aria-label="Opening film">
       <video ref={video} className="op-film" playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
-      {lit && <p className="op-words" aria-hidden="true">{WORDS.map((word, i) => <span key={word} className={lit[i] ? "is-lit" : ""}>{word}</span>)}</p>}
       {(say || year) && <div className="op-card">
         {year > 0 && <Year to={year} />}
-        <p key={say} className={`op-say ${big ? "is-app" : ""}`}>{small && <small>{small}</small>}{say}</p>
+        {say && <p key={say} className="op-say">{say}</p>}
       </div>}
-      {title && <p className="op-name" aria-label={PERSON.name}>{PERSON.name.split(" ").map((word) => <span key={word}>{word}</span>)}</p>}
       {!leaving && <div className="op-keys">
         <button type="button" onClick={listen} aria-pressed={!quiet}>{quiet ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}Sound</button>
         <button type="button" onClick={skip}>Skip</button>

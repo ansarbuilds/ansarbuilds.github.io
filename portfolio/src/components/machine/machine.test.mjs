@@ -42,10 +42,11 @@ test('every world has a palette its accent can be read on', async () => {
 
 test('the opening film has its words at the right moments', async () => {
   const { cue, LENGTH, SHOTS } = await import('../universe/cues.js');
-  assert.equal(Math.round(LENGTH * 24), 1930); // as many frames as film/ renders
-  assert.equal(new Set(SHOTS.map((s) => s.name)).size, SHOTS.length);
-  assert.deepEqual([0, 5, 12, 61, 80].map((t) => cue(t).name), ['wake', 'show', 'left', 'walk', 'rise']);
-  assert.deepEqual(SHOTS.map((s) => s.name).filter((n) => SCENES.some((s) => s.slug === n)), SCENES.map((s) => s.slug));
+  assert.equal(Math.round(LENGTH * 24), 1656); // as many frames as film/ renders
+  const said = SHOTS.filter((s) => s.say);
+  assert.equal(new Set(said.map((s) => s.name)).size, said.length);
+  assert.ok(SHOTS.every((s) => Boolean(s.say) === (s.name !== 'still')), 'a still stretch says nothing');
+  assert.deepEqual([1, 5, 12, 25, 45, 66].map((t) => cue(t).name), ['think', 'promise', 'moved', 'see', 'million', 'come']);
 });
 
 test('the story can be drawn at any moment', async () => {

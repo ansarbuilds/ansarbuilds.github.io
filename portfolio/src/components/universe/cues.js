@@ -1,33 +1,49 @@
-/* What the opening film says and when. The film (film/, made in Blender) is one
-   shot without a cut, so these are moments in it rather than shots: `frames` is
-   how long each lasts, 24 a second. A tin machine is promised in 1958 to WALK,
-   TALK, SEE and WRITE. It can't, it is left on a train, and the train carries it
-   through what happened next; `lit` is which of the four it has by then. The
+/* What the narrator says in the opening film (made in Blender, see film/), and
+   when: `frames` is how long each stretch lasts, 24 a second. The words are set
+   over the picture as real text, for anyone watching without the sound. The
    dates and claims are history: check before changing one. */
-const NONE = [0, 0, 0, 0];
-export const WORDS = ["Walk", "Talk", "See", "Write"];
 export const SHOTS = [
-  { name: "wake", frames: 66, year: 1950, say: "Alan Turing asks if machines can think." },
-  { name: "show", frames: 98, year: 1958, say: "The US Navy promises a machine that will walk, talk, see and write." },
-  { name: "fail", frames: 58, year: 1958, say: "It can’t do any of it." },
-  { name: "left", frames: 178, year: 1974, say: "The money runs out, and everyone moves on.", lit: NONE },
-  { name: "chess", frames: 145, year: 1997, say: "IBM’s Deep Blue beats Garry Kasparov. Chess is all it can do.", lit: NONE },
-  { name: "cards", frames: 95, year: 2012, say: "Then someone tries two NVIDIA gaming cards.", lit: NONE },
-  { name: "see", frames: 64, year: 2012, say: "AlexNet learns to see.", lit: [0, 0, 1, 0] },
-  { name: "go", frames: 92, year: 2016, say: "DeepMind’s AlphaGo plays a move nobody expected.", lit: [0, 0, 1, 0] },
-  { name: "paper", frames: 116, year: 2017, say: "Eight people at Google write one paper.", lit: [0, 0, 1, 0] },
-  { name: "talk", frames: 156, year: 2022, say: "OpenAI gives it a voice. A million people come in five days.", lit: [0, 1, 1, 0] },
-  // A name as each one draws level, 16 frames apart, then all of them together.
-  ...[["Llama", "Meta"], ["Claude", "Anthropic"], ["Qwen", "Alibaba"], ["Mistral", "Mistral AI"], ["Gemini", "Google"], ["DeepSeek", "DeepSeek"]].map(([say, small]) => ({ name: say.toLowerCase(), frames: 16, small, say, big: true, lit: [0, 1, 1, 0] })),
-  { name: "team", frames: 36, lit: [0, 1, 1, 0] },
-  { name: "write", frames: 120, year: 2025, say: "Now it writes software. You just ask.", lit: [0, 1, 1, 1] },
-  { name: "halt", frames: 120, say: "The line ends at my desk.", lit: [0, 1, 1, 1] },
-  { name: "walk", frames: 80, lit: [1, 1, 1, 1] },
-  { name: "mine", frames: 76, say: "I didn’t know Swift. I asked anyway.", lit: [1, 1, 1, 1] },
-  // Each app lands 12 frames into the first of these, then every 24.
-  ...[["Hermione", "A project tracker"], ["saywhen", "Voice typing"], ["Haloscript", "A writing studio"], ["Sirius", "A focus aid"], ["Hedwig", "A language model"]].map(([say, small], i) => ({ name: say.toLowerCase(), frames: [32, 24, 24, 24, 30][i], small, say, big: true, lit: [1, 1, 1, 1] })),
-  { name: "away", frames: 92 },
-  { name: "rise", frames: 108, title: true },
+  { name: "still", frames: 4, year: 1958 },
+  { name: "think", frames: 45, year: 1958, say: "Can machines think?" },
+  { name: "promise", frames: 101, year: 1958, say: "In 1958, they promised us one that could." },
+  { name: "still", frames: 6, year: 1958 },
+  { name: "fail", frames: 42, year: 1958, say: "It couldn’t." },
+  { name: "still", frames: 6, year: 1958 },
+  { name: "left", frames: 49, year: 1958, say: "So the money ran out." },
+  { name: "moved", frames: 47, year: 1958, say: "And everyone moved on." },
+  { name: "still", frames: 46, year: 1997 },
+  { name: "chess", frames: 54, year: 1997, say: "It learned chess." },
+  { name: "still", frames: 37, year: 1997 },
+  { name: "only", frames: 61, year: 1997, say: "Nothing but chess." },
+  { name: "still", frames: 6, year: 1997 },
+  { name: "still", frames: 6, year: 2012 },
+  { name: "cards", frames: 74, year: 2012, say: "Then someone gave it two gaming cards." },
+  { name: "still", frames: 14, year: 2012 },
+  { name: "see", frames: 54, year: 2012, say: "And it learned to see." },
+  { name: "still", frames: 56, year: 2012 },
+  { name: "still", frames: 37, year: 2016 },
+  { name: "go", frames: 87, year: 2016, say: "It made a move nobody expected." },
+  { name: "still", frames: 4, year: 2017 },
+  { name: "paper", frames: 72, year: 2017, say: "Eight people wrote one paper." },
+  { name: "still", frames: 16, year: 2017 },
+  { name: "still", frames: 8, year: 2022 },
+  { name: "talk", frames: 68, year: 2022, say: "And one day, it talked back." },
+  { name: "still", frames: 3, year: 2022 },
+  { name: "million", frames: 109, year: 2022, say: "Within five days, a million people had tried it." },
+  { name: "still", frames: 4, year: 2022 },
+  { name: "team", frames: 84, year: 2022, say: "Then, all at once, it wasn’t alone." },
+  { name: "still", frames: 10 },
+  { name: "write", frames: 56, say: "Now it could write software." },
+  { name: "still", frames: 13 },
+  { name: "ask", frames: 65, say: "All you had to do was ask." },
+  { name: "asked", frames: 37, say: "So I asked." },
+  { name: "swift", frames: 49, say: "I didn’t know Swift." },
+  { name: "one", frames: 45, say: "So we built one." },
+  { name: "another", frames: 33, say: "Then another." },
+  { name: "still", frames: 10 },
+  { name: "learning", frames: 50, say: "I’m still learning." },
+  { name: "come", frames: 58, say: "Come see what we made." },
+  { name: "still", frames: 30 },
 ];
 export const LENGTH = SHOTS.reduce((sum, s) => sum + s.frames, 0) / 24;
 export function cue(seconds) {
