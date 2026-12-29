@@ -68,12 +68,18 @@ ll = lamp('AREA', (AX, .50, .86), (AX, .0, 1.12), 1.6, (.82, .90, 1), .26, tall=
 
 # --- the robot, and who is beside it ----------------------------------------
 r = Android(at=(WX, .0, -.325), yaw=180, age=.05, colour=(.70, .71, .71), second=(.02, .24, .20), eye=(.55, .90, 1)); r.root.scale = (.90,) * 3
-r.pose(0, dict(hpl=(-86, 0, 2), hpr=(-86, 0, -2), knl=(86, 0, 0), knr=(86, 0, 0), waist=(-2, 0, 0), shl=(-24, 5, 0), shr=(-24, -5, 0), ell=(-42, 0, -10), elr=(-42, 0, 10), wrl=(-14, 0, 180), wrr=(-14, 0, 180)), keyed=False); r.hand("l", -.12); r.hand("r", -.12)
+r.pose(0, dict(hpl=(-86, 0, 2), hpr=(-86, 0, -2), knl=(86, 0, 0), knr=(86, 0, 0), waist=(-2, 0, 0), shl=(-6, 0, 0), shr=(-6, 0, 0), ell=(-62, 0, 24), elr=(-62, 0, -24), wrl=(-14, 0, 180), wrr=(-14, 0, 180)), keyed=False); r.hand("l", -.12); r.hand("r", -.12)
 near = 1 if (lambda: (bpy.context.view_layer.update(), r.J["shl"].matrix_world.translation.x > WX)[1])() else -1
 for f, h in ((0, (2, 0, 34)), (16, (2, 0, 34)), (34, (10, 0, -42)), (58, (14, 0, -40)), (66, (12, 6, -40)), (110, (12, 4, -40)), (170, (6, 0, 0)), (186, (0, 0, 36)), (END, (0, 0, 36))): r.pose(f, dict(head=h))
 for f, k in ((0, .85), (14, .85), (17, 0), (21, .95), (60, .95), (63, 0), (67, 1), (END, 1)): r.lids(k, k, f)
 r.shine((0, 5), (30, 5), (36, 13), (39, 5), (42, 12), (46, 6), (50, 13), (56, 5), (END, 5))
-who, b_, _ = person("young_african_female", age=.47, man=0., race=(1, 0, 0), hair="long01", brows="eyebrow004", wears=("female_casualsuit01", "shoes03"), weight=.42, height=.45, seed=11); sit(who, 3); who.rotation_euler.z = rad(180); bpy.context.view_layer.update(); hip = who.matrix_world @ who.pose.bones["upperleg01.L"].head; who.location = (AX - (who.matrix_world @ who.pose.bones["head"].head).x, .03 - hip.y, .57 - hip.z); bpy.context.view_layer.update(); print("FRAME her head", [round(v, 2) for v in who.matrix_world @ who.pose.bones["head"].head])
+who, b_, _ = person("young_african_female", age=.47, man=0., race=(1, 0, 0), hair="ponytail01", brows="eyebrow004", wears=("female_casualsuit01", "shoes03"), weight=.42, height=.45, seed=11); sit(who, 3); who.rotation_euler.z = rad(180); bpy.context.view_layer.update(); hip = who.matrix_world @ who.pose.bones["upperleg01.L"].head; who.location = (AX - (who.matrix_world @ who.pose.bones["head"].head).x, .03 - hip.y, .57 - hip.z); who.location.x += .085; bpy.context.view_layer.update(); print("FRAME her head", [round(v, 2) for v in who.matrix_world @ who.pose.bones["head"].head])
+for o in who.children_recursive: # the ponytail comes blond: darken it
+    if o.type != 'MESH' or "ponytail" not in o.name.lower() + " ".join(m.name.lower() for m in o.data.materials if m): continue
+    for m in o.data.materials:
+        for n_ in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:
+            i_ = n_.inputs["Base Color"]
+            if i_.is_linked: src = i_.links[0].from_socket; h_ = m.node_tree.nodes.new("ShaderNodeHueSaturation"); h_.inputs["Saturation"].default_value = .75; h_.inputs["Value"].default_value = .10; m.node_tree.links.new(src, h_.inputs["Color"]); m.node_tree.links.new(h_.outputs["Color"], i_); print("FRAME hair darkened", o.name, m.name)
 for s_ in "LR": # hands on the keys
     q = 1 if (who.matrix_world @ who.pose.bones["wrist." + s_].head).x > AX else -1; tg = empty((AX + q * .085, .205, .775)); ik = who.pose.bones["lowerarm02." + s_].constraints.new('IK'); ik.target = tg; ik.chain_count = 4; [key(tg, "location", *[(f, (AX + q * .085 + .012 * math.sin(f * 1.3 + q), .205 + .008 * math.sin(f * .9), .775 + .006 * math.sin(f * 2.1 + q))) for f in range(20, 66, 3)])]
     for i in range(2, 6): [bend(who, f"finger{i}-{j}.{s_}", d) for j, d in ((1, 6), (2, 14), (3, 10))]
@@ -88,7 +94,7 @@ def cast(*a, **k): # someone else on board, asleep to the renderer: one still sh
         o = o[0] if isinstance(o, (tuple, list)) else o; me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); me.transform(Matrix.Translation((-hx, .03 - hp_.y, .57 - hp_.z)) @ o.matrix_world); q = bpy.data.objects.new("cast", me); bpy.context.collection.objects.link(q); q.parent = h
     for o in list(rig.children_recursive) + [rig]: bpy.data.objects.remove(o)
     return h
-folk = [cast("middleage_caucasian_male", age=.6, hair="short01", wears=("male_casualsuit04",), seed=2), cast("young_asian_female", age=.45, man=0., race=(0, 0, 1), hair="long01", wears=("female_casualsuit02",), height=.48, seed=3), cast("old_african_male", age=.8, race=(1, 0, 0), hair="short03", wears=("male_casualsuit06",), seed=4), cast("young_caucasian_female", age=.5, man=0., hair="bob01", wears=("female_elegantsuit01",), height=.5, seed=5)]
+folk = [cast("middleage_caucasian_male", age=.6, hair="short01", wears=("male_casualsuit04", "shoes04"), seed=2), cast("young_asian_female", age=.45, man=0., race=(0, 0, 1), hair="long01", wears=("male_casualsuit01", "shoes04"), height=.48, seed=3), cast("old_african_male", age=.8, race=(1, 0, 0), hair="short03", wears=("male_casualsuit06", "shoes04"), seed=4), cast("young_caucasian_female", age=.5, man=0., hair="bob01", wears=("female_elegantsuit01", "shoes03"), height=.5, seed=5)]
 taken = [(k, x) for k in range(1, 10) for x in XS if not (k == 1 and x < 0) and R.random() < .82]
 for i, (k, x) in enumerate(taken):
     f_ = folk[(i * 7 + k) % 4]; twin(f_, (x + R.uniform(-.02, .02), RY(k), R.uniform(-.02, .03)), R.uniform(-7, 7))
@@ -131,4 +137,29 @@ def spot(a, d, z): return (-d * math.cos(rad(a)), d * math.sin(rad(a)), z)
 for i, (m_, nm, tl, lc, at) in enumerate((("claude", "Claude", (.62, .20, .085), (.95, .90, .82), spot(29, 52, 1.5)), ("gemini", "Gemini", (.05, .16, .62), (.85, .92, 1), spot(50, 70, -7)), ("llama", "Llama", (.01, .13, .55), (.80, .90, 1), spot(41, 104, 13)), ("mistral", "Mistral", (.80, .20, .01), (1, .90, .70), spot(56, 132, 12)), ("deepseek", "DeepSeek", (.05, .09, .60), (.85, .90, 1), spot(17, 118, 15)), ("qwen", "Qwen", (.17, .08, .50), (.90, .86, 1), spot(35, 150, -14)))): aeroplane(m_, nm, tl, lc, at, 186 + i * 4)
 # our own aeroplane, from outside, once the camera has left
 for f, h in ((0, False), (OUT - 4, True)): panes[0].hide_render = h; panes[0].keyframe_insert("hide_render", frame=f)
-print("FRAME built", round(time.time() - T0), flush=True); shoot("s2022", END)
+print("FRAME built", round(time.time() - T0), flush=True)
+under_ = {g.index for g in b_.vertex_groups if g.name.startswith(("shoulder01", "clavicle", "breast", "spine", "upperarm01"))}; vg = b_.vertex_groups.new(name="under the shirt"); vg.add([v.index for v in b_.data.vertices if abs(v.co.x) > .075 and sum(g.weight for g in v.groups if g.group in under_) > .8], 1, 'REPLACE') # so no skin comes through the shirt
+mk = b_.modifiers.new("Shirt", 'MASK'); mk.vertex_group = vg.name; mk.invert_vertex_group = True
+from grip import tree_of
+def in_arm(o):
+    while o:
+        if o in (r.J["shl"], r.J["shr"]): return True
+        o = o.parent
+arm_ = tree_of([o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and in_arm(o)])
+for o in bpy.data.objects: # the armrests either side of it are folded away
+    if o.type == 'MESH' and o.parent and o.parent.name.startswith("seat") and (o.matrix_world.translation - r.J["hpl"].matrix_world.translation).length < 1.2 and arm_.overlap(tree_of([o])): o.hide_render = o.hide_viewport = True; print("FRAME folded", o.name, o.parent.name, [round(v, 2) for v in o.dimensions])
+if os.environ.get("LOOK"):
+    def under(o, top):
+        while o:
+            if o == top: return True
+            o = o.parent
+    s = bpy.context.scene; bot = {n: [o for o in s.objects if o.type == 'MESH' and not o.hide_render and under(o, r.J[n])] for n in ("shl", "shr", "ell", "elr", "wrl", "wrr", "hpl", "hpr")}; mine = {o for o in s.objects if under(o, r.root)}
+    s.frame_set(60); T_ = {n: tree_of(v) for n, v in bot.items()}; print("FRAME hands", [(n, [round(c, 2) for c in r.J[n].matrix_world.translation]) for n in ("wrl", "wrr", "ell", "elr", "hpl", "knl")])
+    for o in s.objects:
+        if o.type != 'MESH' or o in mine or o.hide_render or len(o.data.polygons) > 300000: continue
+        if (o.matrix_world @ (sum((V(c) for c in o.bound_box), V((0, 0, 0))) / 8) - r.J["hpl"].matrix_world.translation).length > 2.5: continue
+        t = tree_of([o]); hits = {n: len(T_[n].overlap(t)) for n in ("ell", "elr", "shl", "shr")}; hits = {k: v for k, v in hits.items() if v}
+        if hits: print("FRAME touches", o.name, o.parent.name if o.parent else "", hits)
+    for a_, b_ in (("wrl", "hpl"), ("wrr", "hpr"), ("wrl", "wrr"), ("wrl", "hpr"), ("wrr", "hpl")): print("FRAME own", a_, b_, len(T_[a_].overlap(T_[b_])))
+    s.frame_set(0)
+shoot("s2022", END, [(0, 0), (130, 78), (300, 196), (394, 275)])

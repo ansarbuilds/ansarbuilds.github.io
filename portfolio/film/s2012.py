@@ -2,6 +2,7 @@
 The network that won ImageNet that year was trained on two GeForce GTX 580s, in its author's bedroom."""
 from pathlib import Path; import sys; sys.path.insert(0, str(Path(__file__).parent))
 from world import *
+from grip import *
 END = 204; s = fresh(); real("metro_vijzelgracht", 0, .16, 64); s.view_settings.exposure = .4; OUT = 176 # the tunnel ends here
 crane([(0, (-.66, -.30, 1.20), (.05, .72, .96), 40, (.0, .56, .98)), (44, (-.60, -.12, 1.14), (.0, .85, .92), 46, (0, .72, .92)), (60, (-.52, -.10, 1.16), (0, .85, 1.0), 46, (0, .78, .98)), (84, (-.30, -.35, 1.28), (.0, .9, 1.28), 52, (0, .72, 1.28)), (100, (-.22, -.42, 1.28), (.0, .9, 1.26), 50, (0, .72, 1.28)), (134, (-.42, -1.22, 1.38), (.02, .95, 1.10), 24, (0, .85, 1.2)), (170, (-.22, -1.10, 1.34), (.02, .95, 1.14), 25, (0, .85, 1.2)), (END, (.0, -.55, 1.30), (0, .9, 1.27), 40, (0, .75, 1.28))], END, .008)
 steel = metal("panel", (.42, .43, .44), .30, .35, True); cream = paint("cream", (.42, .41, .37), .12, .45, .42); seat = paint("seat", (.42, .10, .015), .15, .5, .34); seat2 = paint("seat2", (.50, .30, .03), .15, .5, .34); floor_ = paint("lino", (.10, .10, .105), .1, .7, .45); black = rubber("seal"); chrome = metal("pole", (.6, .6, .6), .16, .25); L = 9
@@ -50,31 +51,54 @@ for f, v in ((0, .15), (53, .15), (56, 7), (60, 1.5), (68, 6), (END, 6)): ls.def
 FB = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 def gpu(x):
     """A GTX 580, standing on edge, its far end first into the slot."""
-    g = empty((x, -.10, .275), w, "gpu"); O = dict(parent=g); box((.030, .255, .100), shroud, (0, 0, 0), bevel=.006, **O); box((.003, .260, .106), pcb, (.017, 0, 0), bevel=.001, **O); box((.026, .012, .104), chrome, (0, -.134, 0), bevel=.002, **O)
+    g = empty((x, -.15, .275), w, "gpu"); O = dict(parent=g); box((.030, .255, .100), shroud, (0, 0, 0), bevel=.006, **O); box((.003, .260, .106), pcb, (.017, 0, 0), bevel=.001, **O); box((.026, .012, .104), chrome, (0, -.134, 0), bevel=.002, **O)
     [box((.020, .003, .005), black, (0, -.1405, z), bevel=0, **O) for z in [-.04 + i * .010 for i in range(9)]]
     f = empty((-.0155, .055, 0), g, "fan"); lathe([(.040, 0), (.040, .003), (.037, .003), (.036, -.006)], black, turn=(0, -90, 0), parent=f, caps=False); lathe([(0, .002), (.013, .002), (.014, -.004)], shroud, turn=(0, -90, 0), parent=f)
     [box((.0015, .022, .007), black, (.001, .024 * math.cos(a), .024 * math.sin(a)), (math.degrees(a) + 25, 0, 0), f, .0004) for a in [i / 13 * math.tau for i in range(13)]]; key(f, "rotation_euler", (0, 0), (55, 0), (75, 3), (END, 60), ease='LINEAR', index=0)
     box((.0012, .10, .004), lit_, (-.0156, -.055, .040), bevel=0, **O); text("GEFORCE GTX 580", mat("print", (.75, .76, .74), .5), .0105, (-.0157, -.062, .024), (90, 0, -90), g, .0002, FB); logo("nvidia", green, .046, (-.0157, -.062, -.010), (90, 0, -90), g, .0004, 0); box((.004, .20, .006), lit_, (-.004, -.0, .0505), bevel=0, **O); return g
 g1, g2 = gpu(-.062), gpu(.062)
 for x in (-.062, .062): box((.052, .06, .122), r.mats["D"], (x, -.128, .275), parent=w, bevel=.004); [box((.006, .030, .122), r.mats["M"], (x + q * .026, -.150, .275), parent=w, bevel=.002) for q in (-1, 1)]
-key(g2, "location", (0, (.30, -.36, .36)), (12, (.24, -.37, .37)), (30, (.062, -.36, .280)), (36, (.062, -.35, .275)), (50, (.062, -.12, .275)), (53, (.062, -.10, .275))); key(g2, "rotation_euler", (0, rad(62)), (12, rad(50)), (30, rad(3)), (36, 0), index=2)
+key(g2, "location", (0, (.30, -.30, .36)), (12, (.24, -.31, .37)), (30, (.062, -.305, .280)), (36, (.062, -.30, .275)), (50, (.062, -.17, .275)), (53, (.062, -.15, .275))); key(g2, "rotation_euler", (0, rad(62)), (12, rad(50)), (30, rad(3)), (36, 0), index=2)
 gl = lamp('POINT', (0, .62, .86), power=0, colour=(.45, 1, .15), size=.05); key(gl.data, "energy", (0, 0), (54, 0), (56, 5), (61, 1), (69, 4), (END, 3))
 
 # --- the people -------------------------------------------------------------
 def passenger(x, *a, **k):
     rig, b, p = person(*a, **k); sit(rig, 5); bpy.context.view_layer.update(); hip = rig.matrix_world @ rig.pose.bones["upperleg01.L"].head; foot = min((rig.matrix_world @ rig.pose.bones[n].tail).z for n in ("foot.L", "foot.R")); rig.location = (x, .98 - hip.y, .57 - hip.z); return rig, b, p
 m1, b1, _ = passenger(-.80, "old_african_male", age=.84, race=(1, 0, 0), hair=None, wears=("male_casualsuit05", "shoes04", "fedora01"), weight=.6); bend(m1, "neck01", 6)
-m2, b2, _ = passenger(.72, "young_asian_female", age=.46, man=0., race=(0, 0, 1), hair="bob01", brows="eyebrow005", wears=("male_casualsuit01", "shoes04"), height=.45); bend(m2, "neck01", 4)
+m2, b2, _ = passenger(.64, "young_asian_female", age=.46, man=0., race=(0, 0, 1), hair="bob01", brows="eyebrow005", wears=("male_casualsuit01", "shoes04"), height=.45); bend(m2, "neck01", 4)
+under_ = {g.index for g in b2.vertex_groups if g.name.startswith(("upperarm", "shoulder01", "lowerarm01", "clavicle", "breast", "spine"))}; vg = b2.vertex_groups.new(name="under the shirt"); vg.add([v.index for v in b2.data.vertices if abs(v.co.x) > .075 and sum(g.weight for g in v.groups if g.group in under_) > .8], 1, 'REPLACE') # so no skin comes through the sleeve
+mk = b2.modifiers.new("Sleeve", 'MASK'); mk.vertex_group = vg.name; mk.invert_vertex_group = True
 def turns(rig, keys, bone="head"):
     pb = rig.pose.bones[bone]; bpy.context.view_layer.update(); m = pb.matrix_basis.copy()
     for f, x, z in keys: pb.matrix_basis = m.copy(); bend(rig, bone, x); bend(rig, bone, z, (0, 0, 1)); pb.keyframe_insert('rotation_quaternion' if pb.rotation_mode == 'QUATERNION' else 'rotation_euler', frame=f)
 turns(m1, ((0, 14, 10), (50, 14, 12), (62, 8, 48), (100, 4, 50), (120, 2, 46), (170, 2, 48), (182, 0, 20), (END, 0, 20)))
 turns(m2, ((0, 22, -46), (54, 24, -46), (74, 6, -50), (110, 4, -50), (146, 2, -46), (172, 2, -44), (184, 0, -16), (END, 0, -16)))
-turns(m2, ((0, 16, -18), (30, 20, -24), (52, 20, -24), (76, 4, -8), (END, 2, -6)), "spine03")
-bpy.context.view_layer.update(); rest = m2.matrix_world @ m2.pose.bones["wrist.R"].head; tg = empty(rest); ik = m2.pose.bones["lowerarm02.R"].constraints.new('IK'); ik.target = tg; ik.chain_count = 4
-for i in range(2, 6): [bend(m2, f'finger{i}-{j}.R', d) for j, d in ((1, 24), (2, 30), (3, 18))]
-for f in list(range(0, 56, 2)): bpy.context.scene.frame_set(f); bpy.context.view_layer.update(); p = g2.matrix_world @ V((.040, -.030, .088)); tg.location = p; tg.keyframe_insert("location", frame=f)
-key(tg, "location", (64, p + V((.05, -.05, .02))), (84, rest + V((0, -.02, .05))), (92, rest)); bpy.context.scene.frame_set(0)
+turns(m2, ((0, 16, -18), (30, 20, -24), (52, 20, -24), (76, 4, -8), (END, 2, -6)), "spine03"); turns(m2, ((0, 8, 0), (24, 23, -6), (40, 22, -6), (54, 22, -6), (66, 18, -5), (88, 0, 0), (END, 0, 0)), "spine05")
+G = Grip(m2, "R"); Z = .020
+hold, closed = G.shape({1: ((.0185, -.088, Z), (1, 0, 0)), 2: ((-.0166, -.108, Z), (-1, 0, 0)), 3: ((-.0166, -.086, Z - .004), (-1, 0, 0)), 4: ((-.0166, -.064, Z), (-1, 0, 0))}, (-.55, .10, -.83), (.83, 0, -.55), box=((-.0166, -.140, -.053), (.0185, .13, .0535)))
+_, opened = G.shape({1: ((.0185, -.088, Z + .012), (1, 0, 0)), 2: ((-.0166, -.108, Z + .012), (-1, 0, 0)), 3: ((-.0166, -.086, Z + .008), (-1, 0, 0)), 4: ((-.0166, -.064, Z + .012), (-1, 0, 0))}, (-.55, .10, -.83), (.83, 0, -.55), loose=.020, report=False, box=((-.0166, -.140, -.053), (.0185, .13, .0535)))
+q = None; worst = (0, 0, 0)
+for f in list(range(0, 57, 2)) + [59, 62, 65, 69, 73, 77]:
+    bpy.context.scene.frame_set(f); lift = max(0, f - 56) / 9; k = T(np.eye(3), (.03 * lift ** 2.6, -.03 * lift, .115 * min(lift, 1.25) ** 1.4)); arm_, q, mm, dg = G.reach(np.array(m2.matrix_world.__class__(g2.matrix_world)) @ k @ hold, q, [(*[np.array(r.J[n].matrix_world.translation) for n in c], .118) for c in (("shr", "elr"), ("elr", "wrr"))] + [(np.array(r.J["waist"].matrix_world.translation), np.array(r.J["chest"].matrix_world.translation) + (0, 0, .25), .205)]); worst = max(worst, (mm, dg, f)); mm > 1 and print("FRAME misses at", f, round(mm), "mm", round(dg), "deg"); G.write(arm_, f)
+    if f in (0, 54): G.write(closed, f)
+    if f == 59: G.write(opened, f)
+print("FRAME arm: worst miss %.2f mm, %.1f degrees, at %d" % worst); G.write({**{n: G.home[n] for n in G.arm}, **{n: G.home[n] for n in closed}}, 92); bpy.context.scene.frame_set(0)
+if os.environ.get("LOOK"):
+    def under(o, top):
+        while o:
+            if o == top: return True
+            o = o.parent
+    left = [o for o in s.objects if o.type == 'MESH' and not o.hide_render and under(o, r.J["shr"])]; card = [o for o in s.objects if o.type == 'MESH' and not o.hide_render and under(o, g2)]; bot = [o for o in s.objects if o.type == 'MESH' and not o.hide_render and under(o, w) and o not in left and o not in card]; them = [o for o in s.objects if o.type == 'MESH' and (o.parent == m2 or o == b2)]
+    for f in (0, 12, 24, 36, 46, 53, 56, 59, 62, 65, 70, 76, 82, 88, 94): s.frame_set(f); a = tree_of(them); print("FRAME at", f, "skin in card %.1f mm, nearest %.1f" % sunk(b2, g2, (-.0166, -.140, -.053), (.0185, .13, .0535)), "| crossing robot arm", len(a.overlap(tree_of(left))), "body", len(a.overlap(tree_of(bot))))
+    for f in (0, 36, 53, 62, 76):
+        s.frame_set(f); T_ = {t.name: tree_of([t]) for t in them}; res = []
+        for o in bot + left:
+            t = tree_of([o])
+            for n, h in T_.items():
+                c = h.overlap(t)
+                if c: res.append((len(c), n[:22], o.name, o.parent.name if o.parent else "", [round(x, 2) for x in o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.translation]))
+        print("FRAME who", f, sorted(res, reverse=True)[:9])
+    s.frame_set(0)
 prop("vintage_suitcase", (-1.62, .95, .0), 86, 1.)
 
 # --- what it sees -----------------------------------------------------------
@@ -90,4 +114,4 @@ def tag(words, at, wd, ht, f0, f1=END + 1):
         o.visible_shadow = False
 tag("cowboy hat 71%", (-.765, .84, 1.335), .30, .17, 122, 200); tag("trench coat 58%", (-.77, .74, .97), .54, .42, 130, 200)
 tag("jersey 64%", (.68, .74, .84), .42, .30, 146, 200); tag("bullet train 88%", (.62, 1.20, 1.56), .62, .20, 156, 200)
-shoot("s2012", END)
+shoot("s2012", END, [(0, 0), (160, 84), (214, 122), (300, 203)])

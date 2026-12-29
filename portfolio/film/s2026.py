@@ -3,11 +3,18 @@ Every app on a screen is real: RepTrack, Haloscript, Hermione, saywhen, Sirius."
 from pathlib import Path; import sys; sys.path.insert(0, str(Path(__file__).parent))
 from world import *
 import android; worn = android.paint; android.paint = lambda n, c, w=.5, g=.5, r=.38: worn(n, c, -.8, .12, r - .06)
+PART = os.environ.get("PART", "desk") # "desk" is the first app, "apps" is a slow look at all of them, "launch" is the way out
 T0 = time.time(); END = 432; s = fresh(); real("night_bridge", 0, .05, 64); ASK, ONE, TWO, GO, OUT = 136, 230, 270, 300, 358
-for f, v in ((0, 5.2), (14, 1.15), (GO + 40, 1.15), (GO + 62, .5), (418, .5), (END, -9)): s.view_settings.exposure = v; s.view_settings.keyframe_insert("exposure", frame=f)
+if PART == "apps": END, ASK, ONE, TWO, GO, OUT = 400, -300, -60, -80, 1000, 1058
+for f, v in ((0, 5.2), (14, 1.15), (GO + 40, 1.15), (GO + 62, .5), (418, .5), (END, -9)) if PART != 'apps' else ((0, 1.0), (END, 1.0)): s.view_settings.exposure = v; s.view_settings.keyframe_insert("exposure", frame=f)
 bgn = s.world.node_tree.nodes['Background']; [s.world.node_tree.links.remove(l_) for l_ in list(bgn.inputs[0].links)]; bgn.inputs[0].default_value = (.10, .16, .36, 1)
 for f, v in ((0, .16), (GO + 8, .16), (GO + 48, 0)): b = bgn.inputs[1]; b.default_value = v; b.keyframe_insert("default_value", frame=f)
-crane([(0, (-.02, .02, 1.36), (-.40, 1.36, 1.10), 36, (-.38, 1.33, 1.1)), (60, (-.06, .10, 1.33), (-.39, 1.36, 1.09), 38, (-.38, 1.33, 1.1)), (132, (-.10, .20, 1.30), (-.39, 1.36, 1.09), 40, (-.38, 1.33, 1.1)), (154, (-.08, .18, 1.31), (-.36, 1.36, 1.09), 39, (-.38, 1.33, 1.1)), (190, (.12, -1.20, 1.50), (.06, 1.2, 1.12), 27, (0, .6, 1.2)), (222, (.10, -.10, 1.34), (.05, 1.14, .92), 34, (.05, 1.08, .86)), (248, (.05, .50, 1.08), (.045, 1.12, .865), 38, (.05, 1.08, .86)), (274, (-.02, .34, 1.32), (.38, 1.36, 1.10), 31, (.40, 1.33, 1.1)), (284, (-.02, .32, 1.33), (.37, 1.36, 1.11), 31, (.40, 1.33, 1.1)),
+SHOTS_ = [(0, (.30, .74, 1.17), (.41, 1.36, 1.10), 31, (.42, 1.34, 1.10)), (78, (.33, .80, 1.15), (.415, 1.36, 1.10), 33, (.42, 1.34, 1.10)),
+    (112, (-.62, .72, 1.04), (-.84, 1.27, .872), 42, (-.86, 1.25, .87)), (166, (-.66, .76, 1.02), (-.85, 1.27, .872), 43, (-.86, 1.25, .87)),
+    (200, (-.03, .82, 1.50), (0, 1.5, 1.497), 40, (0, 1.49, 1.5)), (236, (.0, .86, 1.50), (0, 1.5, 1.497), 41, (0, 1.49, 1.5)),
+    (266, (.60, .78, .97), (.85, 1.20, .868), 42, (.86, 1.20, .87)), (300, (.62, .81, .96), (.855, 1.20, .866), 43, (.86, 1.20, .87)),
+    (334, (-.28, .52, 1.18), (-.39, 1.36, 1.095), 36, (-.40, 1.33, 1.1)), (END, (-.32, .58, 1.16), (-.395, 1.36, 1.095), 37, (-.40, 1.33, 1.1))]
+crane(SHOTS_ if PART == "apps" else [(0, (-.02, .02, 1.36), (-.40, 1.36, 1.10), 36, (-.38, 1.33, 1.1)), (60, (-.06, .10, 1.33), (-.39, 1.36, 1.09), 38, (-.38, 1.33, 1.1)), (132, (-.10, .20, 1.30), (-.39, 1.36, 1.09), 40, (-.38, 1.33, 1.1)), (154, (-.08, .18, 1.31), (-.36, 1.36, 1.09), 39, (-.38, 1.33, 1.1)), (190, (.12, -1.20, 1.50), (.06, 1.2, 1.12), 27, (0, .6, 1.2)), (222, (.10, -.10, 1.34), (.05, 1.14, .92), 34, (.05, 1.08, .86)), (248, (.05, .50, 1.08), (.045, 1.12, .865), 38, (.05, 1.08, .86)), (274, (-.02, .34, 1.32), (.38, 1.36, 1.10), 31, (.40, 1.33, 1.1)), (284, (-.02, .32, 1.33), (.37, 1.36, 1.11), 31, (.40, 1.33, 1.1)),
        (GO, (.04, -1.10, 1.56), (.02, 1.6, 1.26), 26, (0, 1.3, 1.15)), (328, (.0, -1.34, 1.58), (.0, 2.0, 1.34), 26, (0, 4, 1.3)), (345, (.02, .20, 1.72), (.0, 3.4, 1.66), 25, (0, 10, 1.6)), (OUT, (.12, 2.10, 1.76), (.1, 6.0, 1.50), 25, (0, 30, 2)), (366, (1.7, 5.6, 2.1), (-1.6, 7.6, 1.95), 24, (0, 30, 1.4)), (376, (4.0, 9.8, 2.5), (.6, 6.2, 1.75), 24, (0, 2, 1.4)), (394, (6.2, 13.0, 3.1), (.2, -.6, .7), 27, (0, 2, 1.4)), (END, (9.4, 21.5, 4.8), (.0, -2.0, .2), 32, (0, 2, 1.4))], END, .005, 2.6)
 j_ = s.camera; sh = empty((0, 0, 0), name="quake") # the room shakes as it leaves
 for f in range(0, END + 1): a = .011 * ease_(GO - 14, GO + 14, f) * (1 - ease_(GO + 34, OUT - 8, f)); sh.location = V([noise.noise(V((f * .9, 3, q))) for q in (0, 4, 8)]) * a; sh.keyframe_insert("location", frame=f)
@@ -35,7 +42,7 @@ def lit(name, pic=None, c=(1, 1, 1), on=0, g=1.6, crop=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; b = t.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (.004, .004, .005, 1); b.inputs["Roughness"].default_value = .25; e = b.inputs["Emission Strength"]
     if pic: i = t.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(APPS + pic + ".png"); t.links.new(i.outputs[0], b.inputs["Emission Color"])
     else: b.inputs["Emission Color"].default_value = (*c, 1)
-    if on: [(setattr(e, "default_value", v), e.keyframe_insert("default_value", frame=f)) for f, v in ((0, 0), (on, 0), (on + 2, g * 1.5), (on + 7, g))]
+    if on > 0: [(setattr(e, "default_value", v), e.keyframe_insert("default_value", frame=f)) for f, v in ((0, 0), (on, 0), (on + 2, g * 1.5), (on + 7, g))]
     else: e.default_value = g
     return m
 def show(m, w, h, parent, at=(0, 0, 0)): # a flat picture, the right way up for someone at -y
@@ -47,14 +54,25 @@ MONO = "/System/Library/Fonts/Menlo.ttc"; TX, CC, KW, ST, OR = [lit(k, None, c, 
 def say(w, z, x, y, m, f0, f1=END + 1, p=m1):
     o = text(w, m, z, (x, -.0009, y), (90, 0, 0), p, .0001, MONO, 'LEFT'); o.visible_shadow = False
     for f, h in ((0, f0 > 0), (max(1, f0), False), (f1, True)): o.hide_render = h; o.keyframe_insert("hide_render", frame=f)
-logo("claude", OR, .020, (-.285, -.001, .155), (90, 0, 0), m1, .0002, 0); say("claude code", .0165, -.265, .155, TX, 0); [box((.60, .0004, .0010), CC, (0, -.0008, z), parent=m1, bevel=0) for z in (.135, .066)]
+PART != 'apps' and (logo("claude", OR, .020, (-.285, -.001, .155), (90, 0, 0), m1, .0002, 0), say("claude code", .0165, -.265, .155, TX, 0)); PART == 'apps' and say("Hedwig", .0165, -.285, .155, TX, 0); [box((.60, .0004, .0010), CC, (0, -.0008, z), parent=m1, bevel=0) for z in (.135, .066)]
 # before he asks, it is already writing: lines of an app go up the screen
 CODE = (("struct", " Workout: Identifiable {"), ("    let", " id = UUID()"), ("    var", " exercise: String"), ("    var", " sets: [SetEntry]"), ("}", ""), ("struct", " LogView: View {"), ("    @State", " private var today = Workout()"), ("    var", " body: some View {"), ("        List", "(today.sets) { set in"), ("            SetRow", "(set)"), ("        }", ""), ("    }", ""), ("}", ""))
 def listing(f0, step, f1=END + 1, top=.040):
     for i, (a, b_) in enumerate(CODE):
-        f = f0 + i * step; say(a, .0145, -.290, top - i * .0178, KW if a.strip() not in ("}",) else TX, f, f1); b_ and say(b_, .0145, -.290 + len(a) * .00873, top - i * .0178, TX, f, f1)
-listing(16, 5, ASK - 8); ask = "build me an app"; say(">", .0225, -.290, .100, OR, 0); say("_", .0225, -.262, .100, TX, 0, ASK - 6)
-[say(ask[:i + 1], .0225, -.262, .100, TX, ASK - 6 + i * 2, ASK - 6 + (i + 1) * 2 if i < len(ask) - 1 else END + 1) for i in range(len(ask))]; listing(ASK + 32, 3)
+        f = f0 + i * step; say(a, .0145, -.290, top - i * .0178, KW if a.strip() not in ("}",) else TX, f, f1); b_ and say(b_, .0145, -.290 + len(a) * .00640, top - i * .0178, TX, f, f1)
+PART != 'apps' and listing(16, 5, ASK - 8); ask = "build me an app"; PART != "apps" and (say(">", .0225, -.290, .100, OR, 0), say("_", .0225, -.262, .100, TX, 0, ASK - 6))
+[say(ask[:i + 1], .0225, -.262, .100, TX, ASK - 6 + i * 2, ASK - 6 + (i + 1) * 2 if i < len(ask) - 1 else END + 1) for i in range(len(ask)) if PART != 'apps']; PART != 'apps' and listing(ASK + 32, 3)
+if PART == "apps":
+    import json, re
+    run = json.loads(re.search(r"RUN = (\[.*\]);", (Path(__file__).resolve().parent.parent / "src/data/hedwigRun.js").read_text()).group(1)); words, x, y = [w[0] for w in run], -.285, .028; amb = lit("amb", None, (1, .78, .42), 0, 1.4)
+    say("hedwig  13.8M parameters, trained from scratch on a laptop", .0135, -.285, .100, CC, 0); f = 326
+    for w in words:
+        if w == "\n": break
+        t = w.strip()
+        if x > -.285 and w.startswith(" "): x += .0106
+        if x + len(t) * .0106 > .285: x, y = -.285, y - .036
+        say(t, .0240, x, y, amb, round(f)); x += len(t) * .0106; f += 1.55
+    ASK_ = None
 show(lit("halo", "shots-haloscript-hero_home_mac", on=TWO, g=.55), .62, .388, m2, (0, .0005, 0)); say("I don't know Swift.", .020, -.17, .0, TX, 172, TWO - 1, m2)
 lap = empty((-.86, 1.24, .745)); lap.rotation_euler.z = rad(30); box((.33, .23, .014), alu, (0, -.10, .004), parent=lap, bevel=.004); ls = empty((0, .012, .012), lap); ls.rotation_euler.x = rad(-14); box((.33, .007, .22), alu, (0, .005, .11), parent=ls, bevel=.004); show(lit("herm", "shots-hermione-board-dark", on=TWO + 14, g=2.2), .318, .205, ls, (0, .0008, .112))
 tab = empty((.86, 1.20, .86)); tab.rotation_euler = (rad(-14), 0, rad(-30)); box((.27, .008, .205), dark, (0, .005, 0), parent=tab, bevel=.004); show(lit("sirius", "shots-sirius-drifting-dark", on=TWO + 22, g=2.2), .252, .192, tab, (0, .0004, 0)); box((.10, .09, .01), alu, (.88, 1.24, .745), bevel=.003)
@@ -64,7 +82,7 @@ ph = empty((.045, 1.085, .842)); ph.rotation_euler = (rad(-16), 0, 0); box((.079
 kb = empty((-.42, .99, .742)); box((.36, .12, .012), alu, (0, 0, .004), parent=kb, bevel=.004); [box((.0205, .0185, .004), dark, (-.161 + c * .0230, .042 - r_ * .0212, .011), parent=kb, bevel=.0015) for r_ in range(5) for c in range(15)]
 for x, y, z, tx, p_, c in ((-.40, 1.10, 1.12, (-.42, .4, 1.15), 2.2, (.65, .78, 1)), (.42, 1.10, 1.12, (.46, .4, 1.2), 0, (1, .93, .88))):
     l = lamp('AREA', (x, y, z), tx, p_, c, .5, tall=.3); l.visible_glossy = False; l.visible_camera = False
-    if not p_: key(l.data, "energy", (0, .3), (TWO, .3), (TWO + 4, 3.2))
+    if not p_: key(l.data, "energy", (0, .3), (TWO, .3), (TWO + 4, 3.2)) if TWO > 0 else setattr(l.data, "energy", 3.2)
 # what they kept from the journey
 with bpy.data.libraries.load(f"{HERE}/assets/chess_set/chess_set.blend") as (a, b): b.objects = ["piece_king_black"]
 k_ = b.objects[0]; bpy.context.collection.objects.link(k_); k_.scale = (.62,) * 3; k_.location = (-.70, 1.00, .742); lathe([(.0106 * math.sin(i / 16 * math.pi) ** .8, .0044 - .0044 * math.cos(i / 16 * math.pi)) for i in range(17)], mat("slate", (.010, .010, .012), .26), (-.655, .965, .7405), sides=40)
@@ -80,7 +98,7 @@ for s_ in "LR":
     q = 1 if (me_.matrix_world @ me_.pose.bones["wrist." + s_].head).x > UX else -1; tg = empty((UX + q * .10, .84, .79)); ik = me_.pose.bones["lowerarm02." + s_].constraints.new('IK'); ik.target = tg; ik.chain_count = 4; typing = [f for f in range(0, GO, 3)]
     key(tg, "location", *[(f, (UX + q * .10 + .014 * math.sin(f * 1.3 + q), .84 + .009 * math.sin(f * .9), .79 + .007 * math.sin(f * 2.1 + q))) for f in typing if ASK - 10 < f < ASK + 26 or 162 < f < 218 or 252 < f < 272] + [(0, (UX + q * .10, .84, .787))])
     for i in range(2, 6): [bend(me_, f"finger{i}-{j}.{s_}", d) for j, d in ((1, 6), (2, 14), (3, 10))]
-turns(me_, ((0, 8, 0), (168, 8, 0), (182, 4, -34), (198, 4, -34), (218, 16, -14), (254, 16, -12), (274, 4, -26), (GO, 4, -26), (GO + 14, -6, -30), (GO + 26, -6, -30), (GO + 40, -12, 0), (END, -12, 0)))
+turns(me_, ((0, 8, 0), (168, 8, 0), (182, 4, -34), (198, 4, -34), (218, 16, -14), (254, 16, -12), (274, 4, -26), (GO, 4, -26), (GO + 14, -6, -30), (GO + 26, -6, -30), (GO + 40, -12, 0), (END + (0 if END > GO else 2000), -12, 0)))
 r = Android(at=(RX, .44, -.335), yaw=180, age=.05, colour=(.72, .71, .69), second=(.62, .16, .03), eye=(1, .36, .06)); r.root.scale = (.90,) * 3
 box((.40, .40, .06), dark, (RX, .42, .40), bevel=.02); lathe([(.028, .1), (.028, .38)], alu, (RX, .42, 0)); lathe([(0, .09), (.22, .06), (.23, .04)], dark, (RX, .42, 0))
 r.pose(0, dict(hpl=(-86, 0, 4), hpr=(-86, 0, -4), knl=(86, 0, 0), knr=(86, 0, 0), waist=(4, 0, 0), shl=(-34, 6, 0), shr=(-34, -6, 0), ell=(-52, 0, -10), elr=(-52, 0, 10), wrl=(-6, 0, 180), wrr=(-6, 0, 180)), keyed=False); r.hand("l", .0); r.hand("r", .0)
@@ -131,4 +149,4 @@ for q in (-1, 1):
 [box((.9, .008, .16), dark, (q * 1.0, -1.2 - i * 1.7, 3.06), parent=ship, bevel=.004) for q in (-1, 1) for i in range(3)]
 for o in set(bpy.data.objects) - before: o.hide_render = True; o.keyframe_insert("hide_render", frame=0); o.hide_render = False; o.keyframe_insert("hide_render", frame=OUT + 3)
 for f, h in ((0, False), (OUT - 5, True), (OUT + 6, False)): glass_.hide_render = h; glass_.keyframe_insert("hide_render", frame=f)
-print("FRAME built", round(time.time() - T0), flush=True); shoot("s2026", END)
+print("FRAME built", round(time.time() - T0), flush=True); shoot({"desk": "s2026", "apps": "s2026b", "launch": "s2026c"}[PART], END, {"desk": [(0, 0), (100, 62), (190, 136), (268, 188), (348, 238), (372, 262)], "apps": None, "launch": [(0, 283), (60, 318), (110, 352), (150, 380), (218, 432)]}[PART])

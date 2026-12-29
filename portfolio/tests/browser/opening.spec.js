@@ -43,9 +43,9 @@ test('a nudge leaves it playing, a refresh starts it over, a scroll ends it', as
 });
 
 test('it gives way to the page by itself', async ({ page }) => {
-  test.setTimeout(130_000);
+  test.setTimeout(200_000);
   await page.goto('/');
-  await expect(title(page)).toBeVisible({ timeout: 105_000 });
+  await expect(title(page)).toBeVisible({ timeout: 175_000 });
   await expect(film(page)).toHaveCount(0);
 });
 

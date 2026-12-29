@@ -42,11 +42,12 @@ test('every world has a palette its accent can be read on', async () => {
 
 test('the opening film has its words at the right moments', async () => {
   const { cue, LENGTH, SHOTS } = await import('../universe/cues.js');
-  assert.equal(Math.round(LENGTH * 24), 1656); // as many frames as film/ renders
+  assert.equal(Math.round(LENGTH * 24), 3354); // as many frames as film/ renders
   const said = SHOTS.filter((s) => s.say);
-  assert.equal(new Set(said.map((s) => s.name)).size, said.length);
-  assert.ok(SHOTS.every((s) => Boolean(s.say) === (s.name !== 'still')), 'a still stretch says nothing');
-  assert.deepEqual([1, 5, 12, 25, 45, 66].map((t) => cue(t).name), ['think', 'promise', 'moved', 'see', 'million', 'come']);
+  assert.equal(said.length, 26);
+  assert.ok(SHOTS.every((s) => s.frames > 0) && said.every((s) => s.frames >= 24), 'no line is gone before it can be read');
+  assert.deepEqual([0.5, 5, 21, 33, 51, 72, 88, 136].map((t) => cue(t).say?.split(' ')[0]), [undefined, 'In', 'For', 'It', 'And', 'It', 'Within', 'Come']);
+  assert.deepEqual([5, 21, 33, 51, 60, 67, 72, 88, 120].map((t) => cue(t).year), [1958, 1974, 1997, 2012, 2016, 2017, 2020, 2022, undefined]);
 });
 
 test('the story can be drawn at any moment', async () => {

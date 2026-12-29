@@ -82,11 +82,17 @@ def settle():
     t = time.time(); dg = bpy.context.evaluated_depsgraph_get(); todo = [o for o in bpy.data.objects if o.type == 'MESH' and o.modifiers and not any(m.type == 'ARMATURE' for m in o.modifiers) and not (o.data.shape_keys)]; new = [(o, bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)) for o in todo]
     for o, me in new: o.modifiers.clear(); o.data = me
     print("FRAME settled", len(new), round(time.time() - t, 1), "s", flush=True)
-def shoot(name, frames):
-    """-- WIDTH SAMPLES still 10,40   or   -- WIDTH SAMPLES film FROM TO STEP"""
-    a = sys.argv[sys.argv.index("--") + 1:]; W, n, mode = int(a[0]), int(a[1]), a[2]; s = bpy.context.scene; settle(); s.render.use_simplify = True; s.render.simplify_subdivision_render = 1 if W < 1000 else 2; s.cycles.texture_limit_render = '1024' if W < 1000 else 'OFF'; s.render.resolution_x, s.render.resolution_y = W, round(W / 2.2 / 2) * 2; s.cycles.samples = n; s.cycles.adaptive_threshold = .02 if n > 64 else .06; s.render.use_motion_blur = True; s.render.motion_blur_shutter = .45; s.frame_end = frames
+def warp_(w, f):
+    """Screen time to scene time: smooth, and never backwards."""
+    n = len(w); d = [(w[i + 1][1] - w[i][1]) / (w[i + 1][0] - w[i][0]) for i in range(n - 1)]; m = [d[0]] + [2 * a * b / (a + b) if a * b > 0 else 0 for a, b in zip(d, d[1:])] + [d[-1]]
+    for i in range(n - 1):
+        (a, p), (b, z) = w[i], w[i + 1]
+        if f <= b or i == n - 2: h = b - a; t = (f - a) / h; return (2*t**3-3*t*t+1)*p + (t**3-2*t*t+t)*h*m[i] + (-2*t**3+3*t*t)*z + (t**3-t*t)*h*m[i+1]
+def shoot(name, frames, warp=None):
+    """-- WIDTH SAMPLES still 10,40   or   -- WIDTH SAMPLES film FROM TO STEP. `warp` is (screen frame, scene frame) pairs: where to take its time."""
+    a = sys.argv[sys.argv.index("--") + 1:]; W, n, mode = int(a[0]), int(a[1]), a[2]; s = bpy.context.scene; os.environ.get("CHECK") and sys.exit(); settle(); s.render.use_simplify = True; s.render.simplify_subdivision_render = 1 if W < 1000 else 2; s.cycles.texture_limit_render = '1024' if W < 1000 else '2048' if W < 1600 else 'OFF'; s.render.resolution_x, s.render.resolution_y = W, round(W / 2.2 / 2) * 2; s.cycles.samples = n; s.cycles.adaptive_threshold = .02 if n > 64 else .06; s.render.use_motion_blur = True; s.render.motion_blur_shutter = .4; s.frame_end = frames
     fs = [int(v) for v in a[3].split(",")] if mode == "still" else range(int(a[3]), int(a[4]), int(a[5]) if len(a) > 5 else 1); d = f"{HERE}/out/{name}" + ("" if mode == "still" else f"-{W}"); os.makedirs(d, exist_ok=True)
     for f in fs:
         p = f"{d}/{f:04d}" + (".png" if mode == "still" else ".jpg"); s.render.image_settings.file_format = 'PNG' if mode == "still" else 'JPEG'; s.render.image_settings.quality = 95
         if mode != "still" and os.path.exists(p): continue
-        t = time.time(); s.frame_set(f); s.render.filepath = p + ".part" + p[-4:]; bpy.ops.render.render(write_still=True); os.replace(p + ".part" + p[-4:], p); print("FRAME", name, f, round(time.time() - t, 1), "s", flush=True)
+        t = time.time(); u = max(0, warp_(warp, f)) if warp else f; s.frame_set(int(u), subframe=u % 1); s.render.filepath = p + ".part" + p[-4:]; bpy.ops.render.render(write_still=True); os.replace(p + ".part" + p[-4:], p); print("FRAME", name, f, round(time.time() - t, 1), "s", flush=True)

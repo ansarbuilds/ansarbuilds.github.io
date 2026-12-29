@@ -33,6 +33,23 @@ def sit(rig, knees=4, lean=0, lap=True):
             bpy.context.view_layer.update(); f = rig.pose.bones["lowerarm02" + s]; bend(rig, "lowerarm02" + s, k * 62, tuple(f.y_axis)); bend(rig, "wrist" + s, 22)
             for i in range(2, 6):
                 for j, d in ((1, 16), (2, 24), (3, 16)): bend(rig, f"finger{i}-{j}{s}", d)
+def fist(rig, side, deg=(55, 70, 45), thumb=30):
+    """Closes a hand. Works out for itself which way each finger folds: whichever brings its tip to the palm."""
+    pb = rig.pose.bones; up = bpy.context.view_layer.update; up(); wrist = pb["wrist" + side].head.copy()
+    for i in range(2, 6):
+        js = [pb[f"finger{i}-{j}{side}"] for j in (1, 2, 3)]; old = [b.matrix_basis.copy() for b in js]; best = None
+        for ax in ('X', 'Z'):
+            for sg in (1, -1):
+                for b, m, d in zip(js, old, deg): b.matrix_basis = m @ Matrix.Rotation(rad(sg * d), 4, ax)
+                up(); q = (js[2].tail - wrist).length; best = min(best or (9, 'X', 1), (q, ax, sg))
+        for b, m, d in zip(js, old, deg): b.matrix_basis = m @ Matrix.Rotation(rad(best[2] * d), 4, best[1])
+    js = [pb[f"finger1-{j}{side}"] for j in (1, 2, 3)]; old = [b.matrix_basis.copy() for b in js]; goal = pb["finger2-2" + side].head.copy(); best = None # and the thumb over the top
+    for ax in ('X', 'Z'):
+        for sg in (1, -1):
+            for b, m, d in zip(js, old, (.5, 1, 1)): b.matrix_basis = m @ Matrix.Rotation(rad(sg * d * thumb), 4, ax)
+            up(); q = (js[2].tail - goal).length; best = min(best or (9, 'X', 1), (q, ax, sg))
+    for b, m, d in zip(js, old, (.5, 1, 1)): b.matrix_basis = m @ Matrix.Rotation(rad(best[2] * d * thumb), 4, best[1])
+    up()
 def skin_detail(b):
     """Pores, and an uneven shine."""
     for m in b.data.materials:

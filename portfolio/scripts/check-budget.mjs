@@ -5,13 +5,13 @@
 // First-load JS is about 87 kB gzipped: React 57, the home page and the
 // light field 26, icons 4. Framer Motion and the full project stories load
 // only with the older write-ups that use them. The budget keeps that line
-// with some room. The site's own film is gone; the largest file and most
-// of dist are now Hermione's launch page (/p/hermione/: a 17.0 MB 60-second
-// film, a 5.7 MB workspace loop and its docs screenshots), so those two
-// limits allow for it. The film's models (portfolio/models: the crafts, the
+// with some room. The largest file is the opening film (public/opening): 140
+// seconds at 1600 wide with sound, 36 MB for desktops, and a 15 MB file for
+// phones. A visitor gets one of the two, streamed as it plays, and can skip it.
+// Hermione's launch page (/p/hermione/) adds a 17.0 MB film, a 5.7 MB workspace
+// loop and its docs screenshots. The film's models (portfolio/models: the crafts, the
 // stations, the city, the tunnel) add about 20 MB, fetched after the page has drawn and
-// only for the worlds a page shows. The opening film (public/opening) is one
-// file for desktops and a smaller one for phones.
+// only for the worlds a page shows.
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -22,8 +22,8 @@ const BUDGET = {
   'first-load JS (gzip)': 110 * KB,
   'first-load CSS (gzip)': 20 * KB,
   'preloaded fonts': 60 * KB,
-  'largest file in dist': 18 * MB,
-  'all of dist': 108 * MB,
+  'largest file in dist': 38 * MB,
+  'all of dist': 136 * MB,
 };
 
 const dist = resolve('dist');

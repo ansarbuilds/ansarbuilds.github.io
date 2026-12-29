@@ -2,6 +2,8 @@
 On the board: game 2, Seoul, 10 March 2016, as it stood when AlphaGo (black) played its 37th move."""
 from pathlib import Path; import sys; sys.path.insert(0, str(Path(__file__).parent))
 from world import *
+from hands import *
+from grip import *
 import android; worn = android.paint; android.paint = lambda n, c, w=.5, g=.5, r=.38: worn(n, c, -.8, .12, r - .06) # by now it is nearly new
 T0 = time.time(); END = 216; s = fresh(); real("kloofendal_48d_partly_cloudy_puresky", 150, .55, 64); SWAP = 112 # behind the partition, a year goes by
 for f, v in ((0, 5.5), (7, 3.2), (20, .0), (END, .0)): s.view_settings.exposure = v; s.view_settings.keyframe_insert("exposure", frame=f)
@@ -56,12 +58,23 @@ for _ in range(46): # copses
 wl, rf = [mat(f"wall{i}", c, .8) for i, c in enumerate(((.62, .60, .55), (.45, .40, .34), (.55, .58, .60)))], [mat(f"roof{i}", c, .6) for i, c in enumerate(((.05, .07, .11), (.16, .05, .035), (.08, .08, .085)))]
 for _ in range(70):
     x, y, w, d, h = R.uniform(-1000, 1000), R.uniform(70, 260), R.uniform(8, 15), R.uniform(7, 10), R.uniform(3.5, 6.5); box((w, d, h), R.choice(wl), (x, y, h / 2), parent=land, bevel=0); m = R.choice(rf); [box((w + 1, d * .62, .25), m, (x, y + q * d * .26, h + d * .15), (-q * 33, 0, 0), land, bevel=0) for q in (-1, 1)]
+def alps(wide=5200, deep=1700, step=11, high=760):
+    """The far mountains: broken rock, with snow lying wherever it is flat enough to stay."""
+    nx, ny = wide // step, deep // step; vs = []
+    for j in range(ny):
+        for i in range(nx):
+            x, y = (i - nx / 2) * step, j * step; bend_ = noise.noise(V((x / 700, y / 700, 3))) * 160; q = V(((x + bend_) / 620, (y + bend_) / 620, 5.3)); v = j / ny; e = min(1, v / .62) ** 1.25
+            r_ = noise.ridged_multi_fractal(q, .95, 2.15, 8, 1.0, 2.0) / 2.6; vs.append((x, 1350 + y, max(-5, high * e * (.22 + .78 * r_) + 26 * e * noise.fractal(V((x / 60, y / 60, 9)), 1, 2, 4))))
+    me = bpy.data.meshes.new("alps"); me.from_pydata(vs, [], [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]); me.update(); at = me.color_attributes.new("ground", 'FLOAT_COLOR', 'POINT')
+    for k_, vert in enumerate(me.vertices):
+        n_ = noise.noise(vert.co / 45) * .10 + noise.noise(vert.co / 14) * .07; f = max(0, min(1, (vert.normal.z + n_ - .50) / .14)) * max(0, min(1, (vert.co.z + 300 * n_ - 210) / 110)); rock = V((.105, .120, .145)) * (1 + 2.2 * n_); at.data[k_].color = (*(rock * (1 - f) + V((.66, .71, .79)) * f).lerp(V((.30, .38, .50)), .30), 1)
+    m = Net("alps"); c = m.add("VertexColor"); c.layer_name = "ground"; m.set(Base_Color=c.outputs[0], Roughness=.95); give(me, m.m, "alps", land)
 def ridge(y, high, colour, snow, seed, step=14):
     n, k = 190, 34; vs = []
     for j in range(k):
         for i in range(n): x = (i - n / 2) * step; v = j / (k - 1); e = math.sin(v * math.pi) ** 1.15; a = noise.hetero_terrain(V((x / 420, y / 300 + v * 1.7, seed)), .75, 2.1, 7, .75) * .5 + .2; vs.append((x, y + v * high * 3.2, max(-2, high * e * max(.10, a))))
     me = bpy.data.meshes.new("ridge"); me.from_pydata(vs, [], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(k - 1) for i in range(n - 1)]); m = Net(f"ridge{seed}"); g = m.add("SeparateXYZ"); m.put(g.inputs[0], m.at); nz = m.noise(.02, 9, .65); h = m.math("ADD", m.math("DIVIDE", g.outputs[2], high * 1.4), m.math("MULTIPLY", nz, .35)); c = m.mix(m.ramp(nz, .35, .65), colour, tuple(v * .6 for v in colour)); c = m.mix(m.ramp(h, .62, .72), c, (.62, .68, .78)) if snow else c; m.set(Base_Color=c, Roughness=.95); give(me, m.m, "ridge", land)
-ridge(480, 42, (.06, .10, .045), False, 2.2); ridge(900, 190, (.11, .16, .17), False, 7.7, 22); ridge(1500, 820, (.22, .29, .38), True, 4.1, 34)
+ridge(480, 42, (.06, .10, .045), False, 2.2); ridge(900, 190, (.11, .16, .17), False, 7.7, 22); alps()
 pole = metal("mast", (.40, .41, .42), .45, .4)
 for i in range(-9, 22): box((.28, .28, 9), pole, (i * 48 - 330, 5.2, 4.5), parent=land, bevel=0)
 sun = lamp('SUN', (3, 9, 7), (0, 0, 0), 4.2, (1, .93, .82), 1.2); sun.rotation_euler = (V((0, 0, .5)) - V((2.2, 4.2, 3.7))).to_track_quat('-Z', 'Y').to_euler()
@@ -86,41 +99,18 @@ plate = empty((.0, Y - .240, TZ + .0005)); pr = mat("print", (.03, .035, .045), 
 # --- the robot --------------------------------------------------------------
 AX = -.70; r = Android(at=(AX, Y, -.345), yaw=90, age=.25, colour=(.66, .67, .67), second=(.03, .13, .52), eye=(.10, .55, 1)); r.root.scale = (.90,) * 3; p = r.pose
 p(0, dict(hpl=(-86, 0, -5), hpr=(-86, 0, 5), knl=(84, 0, 0), knr=(84, 0, 0), waist=(6, 0, 0), shl=(-24, 5, 0), shr=(-24, -5, 0), ell=(-42, 0, -10), elr=(-42, 0, 10), wrl=(-14, 0, 180), wrr=(-14, 0, 180)), keyed=False); r.hand("l", -.1); r.hand("r", -.1)
-def world_(o):
-    m = Matrix.Identity(4)
-    while o: m = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale) @ m; o = o.parent
-    return m
-print("FRAME l arm y", round(world_(r.J["shl"]).translation.y, 2), "aisle side")
-def reach(to, start, n=1500, seed=1, lay=0.):
-    """Turns of the aisle arm that bring the fingertips to a point; `lay` 0 is a hand hanging down, 1 a flat one."""
-    Q = random.Random(seed); to = V(to); J = r.J; lim = [(-95, 25), (-12, 55), (-60, 60), (-125, -8), (-45, 45), (-55, 55), (120, 240)]
-    def cost(v):
-        J["shl"].rotation_euler = [rad(a) for a in v[:3]]; J["ell"].rotation_euler = (rad(v[3]), 0, 0); J["wrl"].rotation_euler = [rad(a) for a in v[4:]]
-        a, b, w, e = [world_(J[k]).translation for k in ("gl1", "gl3", "wrl", "ell")]; tip = (a + b) / 2 + (a - w).normalized() * .025; d = (a - w).normalized(); return (tip - to).length * 60 + max(0, (.75 if not lay else .35) + d.z) * 3 + max(0, .78 - e.z) * 20 + max(0, TZ + .055 - w.z) * 40 + sum(((x - y) / 60) ** 2 for x, y in zip(v, start)) * .12
-    best = list(start); c = cost(best)
-    for i in range(n):
-        q = 30 * (1 - i / n) ** 2 + .3; v = [min(h, max(l, x + Q.gauss(0, q) * (Q.random() < .5))) for x, (l, h) in zip(best, lim)]; k = cost(v)
-        if k < c: best, c = v, k
-    cost(best); print("FRAME reach", [round(x) for x in best], "cost", round(c, 2)); return dict(shl=best[:3], ell=(best[3], 0, 0), wrl=best[4:])
-flat_ = lambda d: [*d["shl"], d["ell"][0], *d["wrl"]]; up = V((0, 0, .07)); g = V((-.004, 0, .014)); s0 = [-45, 12, 0, -60, 0, 0, 180]
-a1 = reach(P37 + g, s0, 4000); a2 = reach(P37 + g + up, flat_(a1)); a3 = reach(P37 + V((-.16, -.02, .13)), flat_(a2)); a4 = reach(P37 + V((-.26, -.04, .10)), flat_(a3), 2500)
-for f, d in ((0, a3), (14, a3), (36, a2), (46, a1), (52, a1), (62, a2), (80, a4), (SWAP - 1, a4)): p(f, d)
-[r.hand("l", c, f) for f, c in ((0, .58), (49, .58), (53, .15), (70, .1), (SWAP - 1, .1))]
-key(s37, "location", (46, P37), (47, P37))
-# until it is played, the stone is in the fingers
-pin = empty((0, 0, 0)); bpy.context.view_layer.update(); 
-def tip_(f): bpy.context.scene.frame_set(f); bpy.context.view_layer.update(); a, b, w = [r.J[k].matrix_world.translation for k in ("gl1", "gl3", "wrl")]; return (a + b) / 2 + (a - w).normalized() * .030
-bpy.context.scene.frame_set(46); off = P37 - tip_(46); off = off if off.length < .05 else off.normalized() * .05
-for f in range(0, 46, 2): s37.location = tip_(f) + off; s37.keyframe_insert("location", frame=f)
-for c in curves_of(s37):
-    for k in c.keyframe_points: k.interpolation = 'LINEAR'
+H = Hand(r, "l"); bpy.context.view_layer.update(); g = V((0, 0, .0125)); up = V((0, 0, .07)); D_ = .0212 # a stone, held by its edge
+lapw = V((-.30, Y - .10, TZ + .16))
+kn = H.path([(0, P37 + V((-.20, -.05, .17))), (14, P37 + V((-.17, -.04, .15))), (32, P37 + g + up), (45, P37 + g), (50, P37 + g), (62, P37 + g + up), (80, lapw), (SWAP - 1, lapw)], [(0, D_), (46, D_), (50, .036), (62, .036), (78, .022), (SWAP - 1, .022)], elbow=.80, across=(.25, 1, 0))
+carry(s37, kn, 0, 46, -g + V((0, 0, .0002))); s37.location = P37; s37.keyframe_insert("location", frame=47)
 def put_(x, f): r.root.location.x = x; r.root.keyframe_insert("location", index=0, frame=f)
-put_(AX, 0); put_(AX, SWAP - 1); r.root.location.x = BX + AX + .03; bpy.context.view_layer.update()
-b1 = reach((BX - .125, Y - .115, TZ + .012), flat_(a4), 4000, 3, .5); b2 = reach((BX - .19, Y - .15, TZ + .05), flat_(b1), 2000, 1, .5); put_(BX + AX + .03, SWAP)
+put_(AX, 0); put_(AX, SWAP - 1); put_(BX + AX + .03, SWAP); r.root.location.x = BX + AX + .03; bpy.context.view_layer.update()
 for c in curves_of(r.root):
     for k in c.keyframe_points: k.interpolation = 'CONSTANT'
-for f, d in ((SWAP, b1), (178, b1), (194, b2), (END, b2)): p(f, d)
-for f, c in ((SWAP, -.05), (END, -.05)): r.hand("l", c, f)
+PG = Matrix.Translation((BX, Y - .035, TZ + .003)) @ Matrix.Rotation(rad(-3), 4, 'Z'); on = lambda x, y, z=0: PG @ V((x, y, .0112 + z)) # on the page; the paper is laid below
+p(0, dict(waist=(6, 0, 0))); p(SWAP - 1, dict(waist=(6, 0, 0)))
+H.q = [-40, 10, 0, -60, 0, 0, 180]
+H.path([(SWAP, on(-.13, .070, .03)), (140, on(-.105, .082, .012)), (146, on(-.098, .098)), (153, on(-.090, .098)), (164, on(-.115, .080, .035)), (180, on(-.15, .0, .09)), (END, on(-.14, -.03, .11))], [(SWAP, 0), (END, 0)], "point", aim=(.62, .22, -.75), elbow=.80, firm=.6, lean=[(SWAP, 18), (150, 18), (180, 8), (END, 4)])
 for f, h in ((0, (22, 0, -8)), (52, (24, 0, -10)), (70, (2, 0, -4)), (84, (-2, -5, 0)), (SWAP - 1, (-2, -3, 0)), (SWAP, (24, 0, -4)), (140, (26, 0, -6)), (156, (28, 0, 6)), (178, (28, 0, 4)), (196, (-6, 0, 52)), (END, (-12, 0, 54))): p(f, dict(head=h))
 for f, k in ((0, .75), (54, .75), (57, 0), (60, .9), (SWAP, .75), (134, .75), (137, 0), (140, .85), (180, .85), (183, 0), (187, 1), (END, 1)): r.lids(k, k, f)
 r.shine((0, 5), (END, 5)); print("FRAME robot", round(time.time() - T0), flush=True)
@@ -132,7 +122,7 @@ rest = w_.matrix_world @ w_.pose.bones["wrist.L"].head; hd0 = w_.matrix_world @ 
 near = "L" if (w_.matrix_world @ w_.pose.bones["wrist.L"].head).y > (w_.matrix_world @ w_.pose.bones["wrist.R"].head).y else "R"; print("FRAME window hand", near); rest = w_.matrix_world @ w_.pose.bones["wrist." + near].head
 tg = empty(rest); ik = w_.pose.bones["lowerarm02." + near].constraints.new('IK'); ik.target = tg; ik.chain_count = 4
 for i in range(2, 6): [bend(w_, f'finger{i}-{j}.{near}', d) for j, d in ((1, 20), (2, 26), (3, 16))]
-chin = hd0 + V((-.055, .05, -.185)); key(tg, "location", (0, rest), (54, rest), (74, chin + V((.02, .02, -.05))), (86, chin), (END, chin))
+chin = hd0 + V((-.055, .05, -.185)); key(tg, "location", (0, rest), (54, rest))
 def turns(rig, keys, bone="head"):
     pb = rig.pose.bones[bone]; bpy.context.view_layer.update(); m = pb.matrix_basis.copy()
     for f, x, z in keys: pb.matrix_basis = m.copy(); bend(rig, bone, x); bend(rig, bone, z, (0, 0, 1)); pb.keyframe_insert('rotation_quaternion' if pb.rotation_mode == 'QUATERNION' else 'rotation_euler', frame=f)
@@ -163,4 +153,7 @@ for q in (-1, 1): wing([(5, 0, 0), (-3, 0, 0), (-7.5, q * 17, 1.4), (-5.2, q * 1
 me = bpy.data.meshes.new("fin"); me.from_pydata([(x, y, z) for y in (-.15, .15) for x, z in ((-13, 1.7), (-18.5, 1.7), (-20.8, 7.6), (-18.6, 7.6))], [], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]); give(me, jb, "fin", jet, smooth=False)
 jet.rotation_euler = (rad(-8), rad(-15), rad(14)); key(jet, "location", (0, (-60, 150, 20)), (178, (-40, 128, 6)), (END, (62, 150, 44)), ease='LINEAR')
 for f, h in ((0, True), (170, False)): [(setattr(o, "hide_render", h), o.keyframe_insert("hide_render", frame=f)) for o in jet.children_recursive]
-shoot("s2016", END)
+stones = [o for o in bpy.data.objects if o.name.startswith("stone") and o is not s37]; tops = [o for o in bpy.data.objects if o.name.startswith("box") and o.dimensions.x > .2 and o.dimensions.y > .2 and TZ - .05 < o.matrix_world.translation.z < TZ + .04 and abs(o.matrix_world.translation.y - Y) < .12 and o.dimensions.x < .6]
+print("FRAME surfaces", [(o.name, [round(v, 3) for v in o.dimensions]) for o in tops]); check(H, stones + tops, range(0, END, 2))
+to_chin(w_, body, near, tg, 54, 80, 150)
+shoot("s2016", END, [(0, 0), (84, 45), (132, 64), (176, 92), (210, 111), (276, 156), (322, 184), (366, 215)])

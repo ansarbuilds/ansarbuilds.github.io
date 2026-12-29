@@ -2,6 +2,8 @@
 On the board: the last game of the May 1997 match, as it stood when the champion gave up. The robot plays c4."""
 from pathlib import Path; import sys; sys.path.insert(0, str(Path(__file__).parent))
 from world import *
+from hands import *
+from grip import *
 T0 = time.time(); END = 204; s = fresh(); real("modern_buildings_night", 90, .10, 64); s.view_settings.exposure = .35; YB = .74; ZB = .665; XB = .035; K = .62
 kx = lambda f, r: (XB - (.203 - .058 * r) * K, YB + (.203 - .058 * f) * K, ZB + .017 * K) # a square, as (file, rank) from 0
 crane([(0, (.44, -.02, .98), (-.27, .85, .97), 27, (-.45, .85, 1.12)), (12, (.43, .02, .97), (-.25, .84, .95), 28, (-.35, .84, 1.05)), (40, (.30, .16, .95), (-.03, .78, .76), 40, (.0, .77, .72)), (50, (.28, .13, .97), (-.06, .80, .80), 39, (.0, .77, .74)), (84, (.04, -.22, 1.13), (-.40, .95, 1.17), 38, (-.50, .82, 1.14)), (124, (.08, -.58, 1.17), (.02, .95, .955), 24.5, (.2, .80, .95)), (164, (.06, -.54, 1.15), (.0, .95, .96), 25.5, (-.1, .80, .9)), (END, (-.08, -.30, 1.12), (-.34, .95, 1.14), 34, (-.50, .82, 1.14))], END, .007)
@@ -70,35 +72,22 @@ def put(n, sq):
     o = got["piece_" + n]; bpy.context.collection.objects.link(o); o.scale = (K,) * 3; o.location = kx("abcdefgh".index(sq[0]), int(sq[1]) - 1); o.rotation_euler.z = rad(90); return o
 for n, sq in (("king_white", "g1"), ("queen_white", "d3"), ("rook_white_01", "a1"), ("bishop_white_01", "g3"), ("knight_white_01", "f3"), ("pawn_white_01", "b2"), ("pawn_white_02", "d4"), ("pawn_white_03", "f2"), ("pawn_white_04", "g2"), ("pawn_white_05", "h2"), ("rook_black_01", "a8"), ("rook_black_02", "h8"), ("bishop_black_01", "c6"), ("bishop_black_02", "e7"), ("knight_black_01", "d7"), ("knight_black_02", "d5"), ("pawn_black_01", "a7"), ("pawn_black_02", "b5"), ("pawn_black_03", "f5"), ("pawn_black_04", "g7"), ("pawn_black_05", "h6")): put(n, sq)
 pawn = put("pawn_white_06", "c2"); king = put("king_black", "c8"); c2, c4, c8 = V(kx(2, 1)), V(kx(2, 3)), V(kx(2, 7)); up = V((0, 0, .055))
-key(pawn, "location", (0, c2), (14, c2), (24, c2 + up), (36, c4 + up), (44, c4))
 fall = king.rotation_euler.copy(); king.rotation_mode = 'XYZ'; low = c8 + V((.0, 0, .013))
-for f, a, p in ((118, 0, c8), (122, 12, c8), (128, 84, low), (131, 78, low), (134, 86, low), (158, 86, low), (168, 0, c8 + up * .5), (176, 0, c8)): king.rotation_euler = (rad(a), 0, rad(170)); king.location = p; king.keyframe_insert("rotation_euler", frame=f); king.keyframe_insert("location", frame=f)
+for f, a, p in ((118, 0, c8), (122, 12, c8), (128, 84, low), (131, 78, low), (134, 86, low), (162, 86, low), (171, 0, c8 + up * .8), (177, 0, c8)): king.rotation_euler = (rad(a), 0, rad(170)); king.location = p; king.keyframe_insert("rotation_euler", frame=f); king.keyframe_insert("location", frame=f)
 
 # --- the robot --------------------------------------------------------------
 r = Android(at=(-.57, 1.0, -.31), yaw=4, age=.8, colour=(.40, .37, .30), second=(.06, .11, .22), eye=(1, .22, .025)); r.root.scale = (.86,) * 3; p = r.pose
 p(0, dict(hpl=(-84, 0, -3), hpr=(-84, 0, 5), knl=(80, 0, 0), knr=(80, 0, 0), shl=(-24, 5, 0), ell=(-42, 0, -10), wrl=(-14, 0, 180)), keyed=False); r.hand("l", -.1); r.hand("r", .35)
-def world_(o):
-    m = Matrix.Identity(4)
-    while o: m = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale) @ m; o = o.parent
-    return m
-side = "l" if world_(r.J["shl"]).translation.x > world_(r.J["shr"]).translation.x else "r"; print("FRAME near arm", side)
-def reach(to, start, n=1500, seed=1):
-    """Turns of the near arm that bring the fingertips to a point, with the hand hanging down."""
-    Q = random.Random(seed); to = V(to); J = r.J; lim = [(-95, 25), (-55, 12), (-60, 60), (-125, -8), (-45, 45), (-55, 55), (120, 240)]
-    def cost(v):
-        J["shr"].rotation_euler = [rad(a) for a in v[:3]]; J["elr"].rotation_euler = (rad(v[3]), 0, 0); J["wrr"].rotation_euler = [rad(a) for a in (v[4], v[5], v[6])]
-        a, b, w, e = [world_(J[k]).translation for k in ("gr1", "gr3", "wrr", "elr")]; tip = (a + b) / 2 + (a - w).normalized() * .025; d = (a - w).normalized(); return (tip - to).length * 60 + max(0, .75 + d.z) * 3 + max(0, .70 - e.z) * 20 + max(0, e.y - 1.15) * 20 + sum(((x - y) / 60) ** 2 for x, y in zip(v, start)) * .12
-    best = list(start); c = cost(best)
-    for i in range(n):
-        q = 30 * (1 - i / n) ** 2 + .3; v = [min(h, max(l, x + Q.gauss(0, q) * (Q.random() < .5))) for x, (l, h) in zip(best, lim)]; k = cost(v)
-        if k < c: best, c = v, k
-    cost(best); print("FRAME reach", [round(x) for x in best], "cost", round(c, 2), "tip", [round(x, 3) for x in (world_(J["gr1"]).translation)], "to", [round(x, 3) for x in to]); return dict(shr=best[:3], elr=(best[3], 0, 0), wrr=best[4:])
-g = V((0, 0, .036)); s0 = [-40, -15, 0, -60, 0, 0, 180]; flat_ = lambda d: [*d["shr"], d["elr"][0], *d["wrr"]]
-a1 = reach(c2 + g, s0, 4000); a2 = reach(c2 + g + up, flat_(a1)); a3 = reach(c4 + g + up, flat_(a2)); a4 = reach(c4 + g, flat_(a3)); a5 = reach(c4 + g + up * 1.6 + V((-.12, .02, .0)), flat_(a4)); a6 = reach(c8 + V((-.05, 0, .035)), flat_(a5), 3000); a7 = reach(c8 + up * .5 + V((-.004, 0, .055)), flat_(a6), 3000); a8 = reach(c8 + V((-.004, 0, .055)), flat_(a7)); a0 = reach(c2 + g + up * 1.3, flat_(a1))
-for f, d in ((0, a0), (12, a1), (15, a1), (24, a2), (36, a3), (44, a4), (48, a4), (62, a5), (142, a5), (157, a6), (160, a6), (168, a7), (176, a8), (179, a8), (194, a5), (END, a5)): p(f, d)
+H = Hand(r, "r"); bpy.context.view_layer.update(); grip = V((0, 0, .030)); rest_ = V((-.17, YB - .02, ZB + .15)); el = .72
+KH = .046; KG = {}
+for f in range(162, 179, 2): s.frame_set(f); KG[f] = matrix(king) @ V((0, 0, KH / K))
+W1, W2 = .0135, .017 # how thick the pawn's neck is, and the king's
+kn = H.path([(0, c2 + grip + up * 1.1), (12, c2 + grip), (16, c2 + grip), (27, c2 + grip + up), (38, c4 + grip + up), (48, c4 + grip), (52, c4 + grip), (60, c4 + grip + up * 1.2), (76, rest_), (134, rest_), (150, KG[162] + V((0, 0, .07))), (158, KG[162]), *sorted(KG.items()), (181, KG[178]), (187, c8 + V((0, 0, .12))), (202, rest_), (END, rest_)],
+    [(0, .036), (10, .036), (14, W1), (49, W1), (53, .0185), (58, .0185), (66, .022), (140, .020), (150, .040), (158, .040), (161, W2), (177, W2), (181, .036), (200, .020)], elbow=el, across=(1, .08, 0))
+carry(pawn, kn, 14, 49, -grip); [setattr(pawn, "location", c4), pawn.keyframe_insert("location", frame=50)]; pawn.location = c2; pawn.keyframe_insert("location", frame=0)
 for f, h, w in ((0, (22, 0, 30), (6, 0, 4)), (44, (22, 0, 30), (6, 0, 4)), (62, (20, 0, 28), (5, 0, 3)), (76, (4, 0, 8), (2, 0, 0)), (100, (4, 0, 14), (2, 0, 0)), (114, (3, 6, 42), (3, 0, 4)), (134, (18, 0, 36), (5, 0, 5)), (176, (20, 0, 34), (7, 0, 6)), (196, (6, 0, 6), (3, 0, 0)), (END, (6, 0, 6), (3, 0, 0))): p(f, dict(head=h))
 for f, k in ((0, .7), (66, .7), (70, 0), (73, .8), (128, .85), (131, 0), (134, .8), (186, .75), (189, 0), (192, .85), (END, .85)): r.lids(k, k, f)
-r.shine((0, 3), (END, 3)); [r.hand("r", c, f) for f, c in ((0, .15), (10, .15), (14, .62), (44, .62), (48, .12), (62, .3), (150, .12), (160, .62), (176, .62), (180, .1), (194, .3))]
+r.shine((0, 3), (END, 3))
 
 print('FRAME robot', round(time.time() - T0), flush=True)
 # --- the man, and the morning paper -----------------------------------------
@@ -106,7 +95,7 @@ man, body, _ = person("middleage_caucasian_male", age=.62, hair="short04" if os.
 bpy.context.view_layer.update(); rest = man.matrix_world @ man.pose.bones["wrist.R"].head; tg = empty(rest); pb = man.pose.bones["lowerarm02.R"]; ik = pb.constraints.new('IK'); ik.target = tg; ik.chain_count = 4
 for i in range(2, 6): [bend(man, f'finger{i}-{j}.R', d) for j, d in ((1, 22), (2, 26), (3, 16))]
 bpy.context.view_layer.update(); chin = man.matrix_world @ man.pose.bones["head"].head + V((-.09, -.17, -.21)); print("FRAME chin", [round(v, 2) for v in chin])
-key(tg, "location", (0, rest), (100, rest), (114, c8 + V((.13, -.02, .085))), (118, c8 + V((.10, -.02, .085))), (123, c8 + V((.085, -.02, .08))), (134, c8 + V((.17, -.04, .08))), (140, c8 + V((.17, -.04, .08))), (158, chin), (END, chin))
+key(tg, "location", (0, rest), (100, rest), (114, c8 + V((.13, -.02, .085))), (118, c8 + V((.10, -.02, .085))), (123, c8 + V((.085, -.02, .08))), (134, c8 + V((.17, -.04, .08))), (140, c8 + V((.17, -.04, .08))))
 hd = man.pose.bones["head"]; base = {}
 def look(f, x, z): # degrees down, and to his own left
     hd.matrix_basis = base["m"].copy(); bend(man, "head", x); bend(man, "head", z, (0, 0, 1)); hd.keyframe_insert("rotation_euler" if hd.rotation_mode != 'QUATERNION' else "rotation_quaternion", frame=f)
@@ -122,4 +111,7 @@ T("MONDAY, MAY 12, 1997", .013, .100); T("COMPUTER BEATS", .040, .052); T("CHESS
 print('FRAME built', round(time.time() - T0), flush=True); bg = s.world.node_tree.nodes["Background"]; key(bg.inputs[1], "default_value", (0, .10), (TUN - 4, .10), (TUN + 8, .012), (END, .006)) if False else None
 for f, v in ((0, .10), (TUN - 4, .10), (TUN + 8, .012), (END, .005)): bg.inputs[1].default_value = v; bg.inputs[1].keyframe_insert("default_value", frame=f)
 for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and not (o.data.animation_data and o.data.animation_data.action)]: e = l.data.energy; key(l.data, "energy", (0, e), (TUN - 4, e), (TUN + 10, e * .35), (END, e * .15))
-shoot("s1997", END)
+names_ = [o for o in bpy.data.objects if o.name.startswith("piece_") and o.users_collection] + [bd]
+check(H, names_, range(0, 205, 2), ((pawn, 11, 53), (king, 156, 182)))
+to_chin(man, body, "R", tg, 140, 158, END)
+shoot("s1997", END, [(0, 0), (29, 11), (106, 53), (180, 96), (245, 142), (324, 203)])

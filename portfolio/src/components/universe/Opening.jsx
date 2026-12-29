@@ -6,7 +6,7 @@ import { cue, LENGTH } from "./cues";
    `asked` plays it with sound; by itself it plays silent, as browsers require,
    with a button for the sound. If the browser can't or won't play it, or it
    takes too long to arrive, the page simply opens. */
-const SEEN = "ab-opening-journey"; // a new name for a new film, so it plays once for everyone
+const SEEN = "ab-opening-years"; // a new name for a new film, so it plays once for everyone
 const FADE = 1.1;
 
 /* It plays by itself once a visit, at the top of the home page, and a refresh
